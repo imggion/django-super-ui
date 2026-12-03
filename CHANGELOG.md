@@ -24,3 +24,6 @@ First release, extracted from the admin built for Avely and generalised so it wo
 - Django 5.2, 6.0 and 6.1: the same look on all three, including 6.1's new breadcrumbs, page head
   and stacked form markup. CSP nonces on every script and style (`{% aui_nonce %}`, `{% aui_media %}`).
 - DESIGN.md design system, the Northwind demo project, Playwright screenshots.
+- Docs for coding agents: `super-ui docs` prints a reference that ships in the package, and
+  `super-ui skill` installs it as a Claude Code skill (with `--agents-md`, a pointer in `AGENTS.md`).
+  The README has ready-to-paste prompts.

@@ -34,6 +34,9 @@ path = "src/super_ui/__init__.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/super_ui"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"DESIGN.md" = "super_ui/agent/DESIGN.md"
+
 [tool.hatch.build.targets.sdist]
 include = ["src/super_ui", "README.md", "DESIGN.md", "CHANGELOG.md", "scripts"]
 

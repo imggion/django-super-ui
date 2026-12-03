@@ -88,3 +88,29 @@ def test_doctor_runs(capsys):
     call_command("super_ui_doctor")
     out = capsys.readouterr().out
     assert "super_ui comes before django.contrib.admin" in out and "no problems" in out
+
+
+# ------------------------------------------------------------------ docs for agents
+def test_docs_prints_the_reference_and_the_design_system(capsys):
+    from super_ui.cli import main
+
+    assert main(["docs"]) == 0
+    assert "reference for coding agents" in capsys.readouterr().out
+    assert main(["docs", "--design"]) == 0
+    assert "<!-- tokens:start -->" in capsys.readouterr().out
+    assert main(["docs", "--path"]) == 0
+    assert capsys.readouterr().out.strip().endswith("REFERENCE.md")
+
+
+def test_skill_installs_the_docs_and_points_agents_md_at_them(tmp_path, monkeypatch, capsys):
+    from super_ui.cli import AGENTS_START, main
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "AGENTS.md").write_text("# Project\n\nRun the tests with pytest.\n")
+    for _ in range(2):  # a second run replaces the block instead of adding another
+        assert main(["skill", "--agents-md"]) == 0
+    folder = tmp_path / ".claude" / "skills" / "django-super-ui"
+    assert sorted(p.name for p in folder.iterdir()) == ["DESIGN.md", "REFERENCE.md", "SKILL.md"]
+    assert (folder / "SKILL.md").read_text().startswith("---\nname: django-super-ui\n")
+    agents = (tmp_path / "AGENTS.md").read_text()
+    assert agents.startswith("# Project") and agents.count(AGENTS_START) == 1 and "super-ui docs" in agents

@@ -321,6 +321,58 @@ def init(args):
     return 0
 
 
+# ---------------------------------------------------------------- docs for agents
+AGENT_DIR = Path(__file__).resolve().parent / "agent"
+AGENTS_START, AGENTS_END = "<!-- django-super-ui:start -->", "<!-- django-super-ui:end -->"
+AGENTS_BLOCK = f"""{AGENTS_START}
+## Django admin: django-super-ui
+
+The admin uses django-super-ui (`super_ui`, settings `SUPER_UI`). Before changing the admin's
+look, menu, home widgets, charts or admin pages, read its reference: run `super-ui docs`
+(design system: `super-ui docs --design`). After changes, run `python manage.py check` and fix
+any `super_ui.*` message.
+{AGENTS_END}"""
+
+
+def doc_file(name):
+    """A doc shipped with the package; DESIGN.md comes from the repository in a source checkout."""
+    path = AGENT_DIR / name
+    if not path.exists() and name == "DESIGN.md":
+        path = AGENT_DIR.parents[2] / "DESIGN.md"
+    return path
+
+
+def docs(args):
+    path = doc_file("DESIGN.md" if args.design else "REFERENCE.md")
+    if not path.exists():
+        print(f"{path.name} is not in this installation.", file=sys.stderr)
+        return 1
+    print(path if args.path else path.read_text(encoding="utf-8"), end="\n" if args.path else "")
+    return 0
+
+
+def skill(args):
+    """Copies SKILL.md, REFERENCE.md and DESIGN.md into the project's skills folder."""
+    target = Path(args.dir) / "django-super-ui"
+    target.mkdir(parents=True, exist_ok=True)
+    for name in ("SKILL.md", "REFERENCE.md", "DESIGN.md"):
+        source = doc_file(name)
+        if source.exists():
+            (target / name).write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+            print(f"Wrote {target / name}")
+    if args.agents_md:
+        agents = Path(args.agents_md_file)
+        text = agents.read_text(encoding="utf-8") if agents.exists() else ""
+        if AGENTS_START in text and AGENTS_END in text:
+            head, rest = text.split(AGENTS_START, 1)
+            text = head + AGENTS_BLOCK + rest.split(AGENTS_END, 1)[1]
+        else:
+            text = (text.rstrip() + "\n\n" if text.strip() else "") + AGENTS_BLOCK + "\n"
+        agents.write_text(text, encoding="utf-8")
+        print(f"Updated {agents}")
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="super-ui", description="The console-style Django admin.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -332,8 +384,19 @@ def main(argv=None):
     p_init.add_argument("--name", help="the admin's name (SITE_NAME); default: the folder's name")
     p_init.add_argument("--yes", "-y", action="store_true", help="apply without asking")
     p_init.add_argument("--no-backup", action="store_true", help="do not keep .bak copies")
+    p_docs = sub.add_parser("docs", help="print the reference for coding agents")
+    p_docs.add_argument("--design", action="store_true", help="the design system (tokens, components) instead")
+    p_docs.add_argument("--path", action="store_true", help="print where the file is instead of its text")
+    p_skill = sub.add_parser("skill", help="install the reference as an agent skill in this project")
+    p_skill.add_argument("--dir", default=".claude/skills", help="skills folder (default: .claude/skills)")
+    p_skill.add_argument("--agents-md", action="store_true", help="also add a pointer to AGENTS.md")
+    p_skill.add_argument("--agents-md-file", default="AGENTS.md", help=argparse.SUPPRESS)
     sub.add_parser("version", help="print the version")
     args = parser.parse_args(argv)
+    if args.command == "docs":
+        return docs(args)
+    if args.command == "skill":
+        return skill(args)
     if args.command == "version":
         from super_ui import __version__
 

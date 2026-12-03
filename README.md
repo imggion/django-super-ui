@@ -66,6 +66,88 @@ urlpatterns = [
 in the wrong order, another admin theme installed, a typo in a theme token, a model in `NAV` that
 doesn't exist, or a template you override that hides the shell.
 
+### With an AI agent
+
+Paste one of these into Claude Code, Codex, Cursor or any coding agent that works in your project.
+Each prompt makes the agent read the package's reference first (`super-ui docs`), which ships
+inside the package and covers every setting, API and component.
+
+**Install it**
+
+```text
+Install django-super-ui in this Django project.
+1. pip install "django-super-ui @ git+https://github.com/imggion/django-super-ui" (and add it to the
+   project's requirements or pyproject the same way the other dependencies are declared).
+2. Run `super-ui docs` and read it before going on.
+3. If another admin theme is installed (unfold, jazzmin, grappelli, admin_interface…), tell me and
+   wait before removing it.
+4. Run `super-ui init --yes` from the folder that has manage.py.
+5. Run `super-ui skill --agents-md` so future agents in this repo get the docs.
+6. Run `python manage.py check` and `python manage.py super_ui_doctor`, and fix every super_ui.* message.
+7. Show me the diff and tell me how to open the admin.
+```
+
+**Organise the menu**
+
+```text
+Using django-super-ui (read `super-ui docs`, section NAV), organise the admin menu of this project.
+Read every admin.py and the models first. Group the registered models into 3 to 6 sections by what
+people do with them, not by Django app, with a group heading where it helps, an icon per section
+and per page, and settings-like models in a section pinned to the bottom. Add PALETTE_SEARCH for
+the 1-3 models people look up most (only ones whose ModelAdmin has search_fields). Write it in
+SUPER_UI["NAV"], then run `python manage.py check` until there are no super_ui.* messages.
+```
+
+**Build the dashboard**
+
+```text
+Using django-super-ui (read `super-ui docs`, sections "Dashboard widgets", "Charts", "Components"
+and "Periods"), build the admin home of this project. Look at the models and propose 4-6 widgets:
+a full-width strip of 3-5 key numbers with sparklines, one chart over time, one breakdown (donut
+or meters) and one "needs a look" list linking to filtered change lists. Wait for my OK, then write
+them in <app>/dashboard.py with their templates, list them in SUPER_UI["DASHBOARD"]["widgets"]
+with periods ["today", "7", "30", "90"], keep queries to a few aggregates per widget, and check
+the home page renders.
+```
+
+**Add a page of your own**
+
+```text
+Using django-super-ui (read `super-ui docs`, section "Pages of your own"), add an admin page
+"<name>" that shows <what>. Use AdminPageView and a template extending super_ui/page.html, built
+from aui-card / aui-grid / charts components only, with the permission <permission>. Route it
+before admin.site.urls, add it to SUPER_UI["NAV"] with an icon, and check it renders.
+```
+
+**Match our brand**
+
+```text
+Using django-super-ui (read `super-ui docs`, section "Theme"), theme the admin with our brand:
+primary colour <#hex>, brand colour <#hex>, site name "<name>", and this logo: <path to an SVG>.
+Turn the logo into a template that uses currentColor and set LOGO_SVG to it. Check that light and
+dark mode both read well.
+```
+
+**Fix what's wrong**
+
+```text
+The Django admin with django-super-ui doesn't look or behave right: <describe it>. Read
+`super-ui docs` (section Troubleshooting), run `python manage.py super_ui_doctor`, find the cause
+and fix it without overriding the admin's base templates.
+```
+
+### Give your agent the docs
+
+```bash
+super-ui docs              # the reference for agents: settings, APIs, components, recipes
+super-ui docs --design     # the design system: tokens, every component's markup, motion
+super-ui skill             # installs both as a skill in .claude/skills/django-super-ui/
+super-ui skill --agents-md # …and adds a pointer for Codex, Cursor and others to AGENTS.md
+```
+
+The skill is picked up by Claude Code whenever a task touches the admin. Agents that read
+`AGENTS.md` find the pointer there. Run `super-ui skill` again after upgrading.
+
 ## Configure
 
 Every key is optional.
@@ -178,6 +260,8 @@ the home page.
 | Command | What it does |
 |---|---|
 | `super-ui init` | Installs the app in a project (see above). Options: `--project`, `--settings`, `--settings-file`, `--urls-file`, `--name`, `--yes`, `--no-backup` |
+| `super-ui docs` | Prints the reference for coding agents (`--design` for the design system) |
+| `super-ui skill` | Installs the reference as an agent skill in `.claude/skills/` (`--agents-md` adds a pointer to `AGENTS.md`) |
 | `manage.py super_ui_doctor` | Lists every problem with the setup, and how to fix it |
 | `manage.py super_ui_build_css` | Rebuilds the stylesheet with the `tw:` classes your templates use. Downloads Tailwind's standalone binary once. Options: `--watch`, `--extra my.css`, `--output` |
 | `manage.py super_ui_eject admin/login.html` | Copies a template into your project to edit, with a marker so the checks know about it. `--list` shows them all |
