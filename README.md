@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/assets/super-ui-logo.png" alt="django-super-ui logo" width="120">
   <h1>django-super-ui</h1>
-  <p><strong>The Django admin, as a console.</strong></p>
+  <p><strong>A beautiful Django Admin, Finally!</strong></p>
   <p>
     <img src="https://img.shields.io/badge/Django-5.2%20%C2%B7%206.0%20%C2%B7%206.1-0c4b33?style=flat-square&amp;logo=django&amp;logoColor=white" alt="Django 5.2, 6.0, 6.1">
     <img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python 3.10+">
