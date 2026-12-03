@@ -1,5 +1,8 @@
 """Screenshots of the demo admin in light and dark, desktop and phone, for the docs.
 
+Desktop is a 15-inch MacBook screen, 1440×900 at 2x (2880×1800, 16:10): what fits without
+scrolling, never the whole page. Phone is 390×844 at 2x.
+
     cd example && python manage.py runserver 8077      # with the demo data (seed_demo)
     python scripts/screenshots.py --base http://127.0.0.1:8077 --out docs/screenshots
 
@@ -39,7 +42,7 @@ def main():
         for scheme in ("light", "dark"):
             for device, viewport in (("desktop", {"width": 1440, "height": 900}), ("phone", {"width": 390, "height": 844})):
                 context = browser.new_context(viewport=viewport, color_scheme=scheme, reduced_motion="reduce",
-                                              device_scale_factor=2 if device == "phone" else 1)
+                                              device_scale_factor=2)
                 page = context.new_page()
                 def console(message, page=page):
                     # Django's own admin JS trips Chrome's unload policy; that is not ours.
@@ -64,7 +67,8 @@ def main():
                         path = href
                     page.goto(f"{args.base}{path}")
                     page.wait_for_load_state("networkidle")
-                    page.screenshot(path=out / f"{name}-{scheme}-{device}.png", full_page=device == "desktop")
+                    page.mouse.move(viewport["width"] - 1, viewport["height"] - 1)  # no hover, no tooltip
+                    page.screenshot(path=out / f"{name}-{scheme}-{device}.png")
                 if device == "desktop" and (not args.only or "palette" in args.only):
                     page.goto(f"{args.base}/admin/")
                     page.keyboard.press("Control+k")

@@ -10,7 +10,12 @@ dashboard and an installable app. It adapts to your models with no changes to yo
 |---|---|
 | ![Orders](docs/screenshots/orders-light-desktop.png) | ![Report, dark](docs/screenshots/report-dark-desktop.png) |
 | ![Palette](docs/screenshots/palette-light-desktop.png) | ![Change form, dark](docs/screenshots/order-dark-desktop.png) |
-| ![Phone](docs/screenshots/home-light-phone.png) | ![Phone, dark](docs/screenshots/orders-dark-phone.png) |
+
+<p align="center">
+  <img src="docs/screenshots/home-light-phone.png" alt="Home on a phone" width="240">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/orders-dark-phone.png" alt="Orders on a phone, dark" width="240">
+</p>
 
 - **Drop-in.** It overrides admin templates only. Actions, `list_editable`, inlines, popups,
   `date_hierarchy`, autocomplete and third-party widgets all keep working.
