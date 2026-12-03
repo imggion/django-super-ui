@@ -1,0 +1,3 @@
+{% load i18n %}{% comment %}Period tabs: {% include "super_ui/components/periods.html" with choices=[(key, label)] current=key param="period" %}{% endcomment %}<nav class="aui-periods" aria-label="{% translate 'Period' %}">
+  {% for key, name in choices %}<a href="?{{ param|default:'period' }}={{ key }}"{% if key == current %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}
+</nav>

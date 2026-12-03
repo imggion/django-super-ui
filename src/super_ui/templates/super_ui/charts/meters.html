@@ -1,0 +1,10 @@
+<div class="aui-meters{% if not chart.shares %} no-shares{% endif %}">
+  {% for row in chart.rows %}
+    {% if row.url %}<a href="{{ row.url }}"{% else %}<div{% endif %}{% if row.title %} title="{{ row.title }}"{% endif %}>
+      <span class="aui-meter-label">{{ row.label }}{% if row.note %}<small>{{ row.note }}</small>{% endif %}</span>
+      <span class="aui-track aui-tone-{{ row.tone }}" aria-hidden="true"><i style="width:{{ row.width }}%"></i></span>
+      <span class="aui-num">{{ row.text }}</span>
+      {% if chart.shares %}<span class="aui-num is-quiet">{{ row.share }}</span>{% endif %}
+    {% if row.url %}</a>{% else %}</div>{% endif %}
+  {% endfor %}
+</div>

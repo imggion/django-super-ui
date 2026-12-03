@@ -1,0 +1,12 @@
+{% comment %}
+  Things that need a look: {% include "super_ui/components/watch.html" with items=items %}
+  Each item: label, value, and optionally hint, url, tone ("warn" | "bad").
+{% endcomment %}<ul class="aui-watch">
+  {% for item in items %}
+    <li>{% if item.url %}<a href="{{ item.url }}">{% else %}<div>{% endif %}
+      <span class="aui-watch-dot{% if item.tone %} is-{{ item.tone }}{% endif %}"></span>
+      <span class="aui-watch-text">{{ item.label }}{% if item.hint %}<small>{{ item.hint }}</small>{% endif %}</span>
+      <strong{% if item.tone %} class="is-{{ item.tone }}"{% endif %}>{{ item.value }}</strong>
+    {% if item.url %}</a>{% else %}</div>{% endif %}</li>
+  {% endfor %}
+</ul>

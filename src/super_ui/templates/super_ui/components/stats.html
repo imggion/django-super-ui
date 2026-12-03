@@ -1,0 +1,13 @@
+{% comment %}
+  A strip of numbers: {% include "super_ui/components/stats.html" with stats=stats %}
+  Each stat: label, value, and optionally note, url, tone ("good" | "bad"), spark (charts.sparkline).
+{% endcomment %}<div class="aui-strip">
+  {% for stat in stats %}
+    {% if stat.url %}<a class="aui-stat" href="{{ stat.url }}">{% else %}<div class="aui-stat">{% endif %}
+      <span class="aui-stat-label">{{ stat.label }}</span>
+      <span class="aui-stat-value{% if stat.tone %} is-{{ stat.tone }}{% endif %}">{{ stat.value }}</span>
+      {% if stat.note %}<span class="aui-stat-note">{{ stat.note }}</span>{% endif %}
+      {% if stat.spark %}{{ stat.spark }}{% endif %}
+    {% if stat.url %}</a>{% else %}</div>{% endif %}
+  {% endfor %}
+</div>

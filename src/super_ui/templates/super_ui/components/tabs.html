@@ -1,0 +1,8 @@
+{% load i18n %}{% comment %}
+  Sticky tabs to the sections of a long page; the one in view is marked as you scroll.
+  {% include "super_ui/components/tabs.html" with tabs=[(anchor, label)] %}  (anchor without #)
+  Put period tabs or buttons beside them with the "aside" variable (rendered HTML).
+{% endcomment %}<div class="aui-tabs" data-aui-tabs>
+  <nav aria-label="{% translate 'Sections' %}">{% for anchor, label in tabs %}<a href="#{{ anchor }}"{% if forloop.first %} class="is-on"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+  {% if aside %}<div class="aui-tabs-aside">{{ aside }}</div>{% endif %}
+</div>

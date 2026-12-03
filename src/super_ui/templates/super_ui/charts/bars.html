@@ -1,0 +1,10 @@
+{% load i18n %}<figure class="aui-chart{% if chart.ticks %} has-ticks{% endif %}">
+  <div class="aui-chart-plot">
+    {% for tick in chart.ticks %}<div class="aui-gridline" style="top:{{ tick.top }}%"></div>{% if tick.text %}<span class="aui-tick" style="top:{{ tick.top }}%">{{ tick.text }}</span>{% endif %}{% endfor %}
+    <div class="aui-bars" role="img"{% if chart.label %} aria-label="{{ chart.label }}"{% endif %} style="--aui-bars-h:{{ chart.height }}px{% if chart.gap is not None %};--aui-bars-gap:{{ chart.gap }}px{% endif %}">
+      {% for col in chart.columns %}<div tabindex="0" aria-label="{{ col.aria }}">{% for seg in col.segments %}<b class="aui-tone-{{ seg.tone }}" style="height:{{ seg.height }}%"></b>{% endfor %}
+        <span class="aui-tip" aria-hidden="true">{% if col.title %}<strong>{{ col.title }}</strong>{% endif %}{% for row in col.rows %}<span><i class="aui-tone-{{ row.tone }}"></i>{{ row.label }}<em>{{ row.text }}</em></span>{% endfor %}{% if col.total %}<span>{% translate 'Total' %}<em>{{ col.total }}</em></span>{% endif %}</span></div>{% endfor %}
+    </div>
+  </div>
+  {% if chart.axis %}<figcaption class="aui-axis" aria-hidden="true">{% for text in chart.axis %}<span>{{ text }}</span>{% endfor %}</figcaption>{% endif %}
+</figure>

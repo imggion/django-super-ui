@@ -1,0 +1,7 @@
+{% comment %}
+  Label / value lines with an optional total:
+  {% include "super_ui/components/summary.html" with rows=[{label, value}] total=total_row %}
+{% endcomment %}<div class="aui-summary">
+  {% for row in rows %}<div><span>{{ row.label }}</span><span>{{ row.value }}</span></div>{% endfor %}
+  {% if total %}<div class="is-total"><span>{{ total.label }}</span><span>{{ total.value }}</span></div>{% endif %}
+</div>

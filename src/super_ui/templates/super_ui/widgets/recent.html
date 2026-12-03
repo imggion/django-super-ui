@@ -1,0 +1,16 @@
+{% load i18n super_ui %}<section class="aui-card aui-recent">
+  <header><span>{% translate 'My latest changes' %}</span></header>
+  {% if not data.rows %}<p class="aui-empty">{% translate 'No changes yet.' %}</p>{% else %}
+  <ul>
+    {% for row in data.rows %}
+      <li>
+        <i class="aui-dot {{ row.tone }}"></i>
+        <div>
+          {% if row.url %}<a href="{{ row.url }}">{{ row.label }}</a>{% else %}<span>{{ row.label }}</span>{% endif %}
+          <small>{{ row.verb }}{% if row.count > 1 %} {% blocktranslate with n=row.count %}{{ n }} times{% endblocktranslate %}{% endif %} · {{ row.type }} · {{ row.time|aui_ago }}</small>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>

@@ -1,0 +1,50 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static super_ui %}
+{% comment %}
+  The home: the title and the period, the widgets (SUPER_UI["DASHBOARD"]), then every page of the
+  admin as cards. With no widgets it is a directory of the admin.
+{% endcomment %}
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% aui_dashboard as home %}<nav class="aui-crumbs"><div class="breadcrumbs">{{ home.title }}</div></nav>{% endblock %}
+{% block content_title %}{% endblock %}
+{% block coltype %}colM{% endblock %}
+
+{% block content %}
+{% aui_nav as nav %}{% aui_dashboard as home %}
+<div id="content-main" class="aui-home">
+  <div class="aui-page-head">
+    <div><h1>{{ home.title }}</h1><p class="aui-sub">{% if home.subtitle %}{{ home.subtitle }}{% else %}{% translate 'Every page of the admin.' %}{% endif %} {% blocktranslate %}<kbd>⌘K</kbd> to jump straight to a page.{% endblocktranslate %}</p></div>
+    {% if home.periods %}{% include "super_ui/components/periods.html" with choices=home.periods current=home.period.key param=home.period_param %}{% endif %}
+  </div>
+
+  {% if home.widgets %}
+  <div class="aui-widgets">
+    {% for w in home.widgets %}
+      <div class="aui-widget is-{{ w.width }}">{% include w.template with data=w.data widget=w.widget period=home.period %}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if home.directory and nav %}
+  {% aui_directory nav as directory %}
+  <div class="aui-dir-head"><h2>{% translate 'All pages' %}</h2></div>
+  <div class="aui-directory">
+    {% for section in directory %}
+      <section class="aui-card aui-dir-card">
+        <header><a href="{{ section.url }}">{% aui_icon section.icon %}{{ section.label }}</a></header>
+        {% for group in section.groups %}
+          <div class="aui-dir-group">
+            {% if group.label %}<div class="aui-group-label">{{ group.label }}</div>{% endif %}
+            {% for item in group.items %}
+              <a class="aui-dir-item" href="{{ item.url }}">{% aui_icon item.icon 15 %}<span>{{ item.label }}</span>{% if item.count %}<span class="aui-count">{{ item.count }}</span>{% endif %}</a>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </section>
+    {% empty %}
+      <p class="aui-empty">{% translate "You don't have permission to view or edit anything." %}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

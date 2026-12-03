@@ -1,0 +1,28 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% comment %}
+  A page of your own in the admin shell (see super_ui.views.AdminPageView):
+
+    {% extends "super_ui/page.html" %}
+    {% block page_actions %}<a class="button" href="…">Export</a>{% endblock %}
+    {% block page_body %}<section class="aui-card">…</section>{% endblock %}
+{% endcomment %}
+{% block bodyclass %}{{ block.super }} aui-page{% endblock %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>{% block page_crumbs %}{% endblock %}{% if title %} &rsaquo; {{ title }}{% endif %}
+</div>
+{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content_subtitle %}{% endblock %}
+{% block content %}
+<div id="content-main">
+  {% block page_head %}
+  <div class="aui-page-head">
+    <div><h1>{% block page_title %}{{ title }}{% endblock %}</h1>{% block page_sub %}{% if subtitle %}<p class="aui-sub">{{ subtitle }}</p>{% endif %}{% endblock %}</div>
+    <div class="aui-page-actions">{% block page_actions %}{% endblock %}</div>
+  </div>
+  {% endblock %}
+  {% block page_body %}{% endblock %}
+</div>
+{% endblock %}

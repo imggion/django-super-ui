@@ -1,0 +1,40 @@
+{% load i18n super_ui %}
+{% if result_hidden_fields %}
+<div class="hiddenfields">{# DIV for HTML validation #}
+{% for item in result_hidden_fields %}{{ item }}{% endfor %}
+</div>
+{% endif %}
+{% if results %}
+<div class="results">
+<table id="result_list">
+<thead>
+<tr>
+{% for header in result_headers %}
+<th scope="col"{{ header.class_attrib }}{% if header.sortable and header.sort_priority > 0 %} aria-sort="{{ header.ascending|yesno:'ascending,descending' }}"{% endif %}>
+  {% if header.sortable %}
+    <div class="aui-th">
+      <a class="aui-th-link" href="{{ header.url_primary }}" title="{% if header.sort_priority > 0 %}{% translate 'Reverse the order' %}{% else %}{% blocktranslate with name=header.text|lower %}Sort by {{ name }}{% endblocktranslate %}{% endif %}">
+        <span>{{ header.text|capfirst }}</span>
+        {% if header.sort_priority > 0 %}
+          <span class="aui-sort">{% if header.ascending %}↑{% else %}↓{% endif %}</span>{% if num_sorted_fields > 1 %}<small class="aui-sort-n" title="{% blocktranslate with n=header.sort_priority %}Priority {{ n }}{% endblocktranslate %}">{{ header.sort_priority }}</small>{% endif %}
+        {% endif %}
+      </a>
+      {% if header.sort_priority > 0 %}<a class="aui-th-remove" href="{{ header.url_remove }}" title="{% translate 'Remove this sorting' %}" aria-label="{% blocktranslate with name=header.text|lower %}Remove sorting by {{ name }}{% endblocktranslate %}">{% aui_icon "x" 11 %}</a>{% endif %}
+    </div>
+  {% else %}
+    <div class="aui-th"><span class="aui-th-text">{{ header.text|capfirst }}</span></div>
+  {% endif %}
+</th>{% endfor %}
+</tr>
+</thead>
+<tbody>
+{% for result in results %}
+{% if result.form and result.form.non_field_errors %}
+    <tr><td colspan="{{ result|length }}">{{ result.form.non_field_errors }}</td></tr>
+{% endif %}
+<tr>{% for item in result %}{{ item }}{% endfor %}</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endif %}

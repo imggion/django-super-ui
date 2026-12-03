@@ -1,0 +1,4 @@
+{% extends "admin/base.html" %}
+{% load super_ui %}
+{% block title %}{% aui_site as site %}{% if subtitle %}{{ subtitle }} · {% endif %}{% if title %}{{ title }} · {% endif %}{{ site.title }}{% endblock %}
+{% block branding %}{% aui_site as site %}<a class="aui-wordmark" href="{% url 'admin:index' %}">{% aui_logo site %}{{ site.name }}{% if site.tag %}<span>{{ site.tag }}</span>{% endif %}</a>{% endblock %}

@@ -1,0 +1,191 @@
+{% load i18n static super_ui tz %}<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% aui_nav as nav %}{% aui_site as site %}
+<html lang="{{ LANGUAGE_CODE|default:"en-us" }}" dir="{{ LANGUAGE_BIDI|yesno:'rtl,ltr,auto' }}" data-theme="auto">
+<head>
+<meta name="color-scheme" content="light dark">
+{# The theme (auto = follow the system, light, dark) is applied before paint; same key as Django's toggle. #}
+<script{% aui_nonce %}>try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto"; } catch (error) {}
+(function () { // Entrance animations hide cards until super_ui.js reveals them, so give up if it never runs.
+  var root = document.documentElement;
+  if (!window.IntersectionObserver || !window.matchMedia || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  root.classList.add("aui-motion");
+  setTimeout(function () { if (!window.auiMotion) root.classList.remove("aui-motion"); }, 2500);
+})();</script>
+<title>{% block title %}{% endblock %}</title>
+{% comment %}
+  Django's own sheets go in the lowest layer, so the theme wins over its element rules; the
+  pages' own sheets (changelists, forms, widgets) still load as they always did.
+{% endcomment %}
+<style{% aui_nonce %}>
+  @layer django, aui-base, theme, base, components, utilities;
+  @import url("{% block stylesheet %}{% static "admin/css/base.css" %}{% endblock %}") layer(django);
+  @import url("{% static "admin/css/responsive.css" %}") layer(django);
+</style>
+{% block dark-mode-vars %}{% endblock %}
+{% if site.fonts == "google" %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"{% aui_nonce %}>
+{% endif %}
+{% block extrastyle %}{% endblock %}
+<link rel="stylesheet" href="{% aui_static site.css %}"{% aui_nonce %}>
+{% aui_theme_style %}
+{% for css in site.extra_css %}<link rel="stylesheet" href="{% aui_static css %}"{% aui_nonce %}>{% endfor %}
+{% if site.manifest %}<link rel="manifest" href="{{ site.manifest }}" data-aui-sw="{{ site.service_worker }}">{% endif %}
+<link rel="icon" type="image/png" sizes="32x32" href="{% static site.pwa.icons.favicon %}">
+<link rel="apple-touch-icon" href="{% static site.pwa.icons.apple_touch %}">
+<meta name="apple-mobile-web-app-title" content="{{ site.install_name }}">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="{{ site.pwa.theme_color }}" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="{{ site.pwa.dark_theme_color }}" media="(prefers-color-scheme: dark)">
+{% if LANGUAGE_BIDI %}<link rel="stylesheet" href="{% block stylesheet_rtl %}{% static "admin/css/rtl.css" %}{% endblock %}"{% aui_nonce %}>{% endif %}
+{% block extrahead %}{% endblock %}
+{% block responsive %}<meta name="viewport" content="width=device-width, initial-scale=1.0">{% endblock %}
+{% block blockbots %}<meta name="robots" content="NONE,NOARCHIVE">{% endblock %}
+<script src="{% aui_static "super_ui/super_ui.js" %}" defer{% aui_nonce %}></script>
+{% for js in site.extra_js %}<script src="{% aui_static js %}" defer{% aui_nonce %}></script>{% endfor %}
+{% if site.extra_head %}{% include site.extra_head %}{% endif %}
+</head>
+
+<body class="{% if is_popup %}popup {% endif %}{% block bodyclass %}{% endblock %}{% if nav and not is_popup %} aui-has-nav{% endif %}"
+  data-admin-utc-offset="{% now "Z" %}"
+  data-admin-server-timezone="{% get_current_timezone as time_zone %}{{ time_zone }}">
+<a href="#content-start" class="skip-to-content-link">{% translate 'Skip to main content' %}</a>
+<div id="container" class="aui-shell">
+
+  {% if nav and not is_popup %}
+  <aside class="aui-rail" aria-label="{% translate 'Sections' %}">
+    <a class="aui-mark" href="{% url 'admin:index' %}" aria-label="{{ site.name }}">{% aui_logo site %}</a>
+    {% for section in nav.sections %}
+      {% if section.spacer %}<span class="aui-spacer"></span>{% endif %}
+      <a href="{{ section.url }}" class="aui-rail-link{% if section.key == nav.current.key %} is-current is-shown{% endif %}" data-tip="{{ section.label }}"
+         {% if section.groups %}data-aui-section="{{ section.key }}" aria-controls="aui-panel-{{ section.key }}"{% endif %}
+         {% if section.key == nav.current.key %}aria-current="true"{% endif %}>{% aui_icon section.icon 18 %}<span class="tw:sr-only">{{ section.label }}</span></a>
+    {% endfor %}
+    <details class="aui-me">
+      <summary aria-label="{% translate 'Account' %}">{{ user|aui_initial }}</summary>
+      <div class="aui-menu aui-menu-up">
+        <div class="aui-menu-head">{% firstof user.get_full_name user.get_username %}<small>{{ user.email }}</small></div>
+        {% if site_url %}<a href="{{ site_url }}">{% aui_icon "ext" %}{% translate 'View site' %}</a>{% endif %}
+        {% url 'django-admindocs-docroot' as docsroot %}{% if docsroot %}<a href="{{ docsroot }}">{% aui_icon "book" %}{% translate 'Documentation' %}</a>{% endif %}
+        {% if site.manifest %}<button type="button" data-aui-install hidden>{% aui_icon "download" %}{% blocktranslate with name=site.install_name %}Install {{ name }}{% endblocktranslate %}</button>{% endif %}
+        {% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}">{% aui_icon "key" %}{% translate 'Change password' %}</a>{% endif %}
+        <form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit">{% aui_icon "out" %}{% translate 'Log out' %}</button></form>
+      </div>
+    </details>
+  </aside>
+  {% comment %}Every section's pages are here: the desktop shows the current one beside the rail;
+  in the drawer, tapping a rail icon shows that section's pages instead of leaving the page.{% endcomment %}
+  {% for section in nav.sections %}{% if section.groups %}
+  <aside class="aui-panel{% if section.key == nav.current.key %} is-current is-shown{% endif %}" id="aui-panel-{{ section.key }}" aria-label="{{ section.label }}">
+    <header class="aui-panel-head">{{ section.label }}</header>
+    <nav class="aui-panel-body">
+      {% for group in section.groups %}
+        <div class="aui-group">
+          {% if group.label %}<div class="aui-group-label">{{ group.label }}</div>{% endif %}
+          {% for item in group.items %}
+            <a href="{{ item.url }}" class="aui-item{% if item.active %} is-active{% endif %}"{% if item.active %} aria-current="page"{% endif %}>
+              {% aui_icon item.icon 15 %}<span class="tw:truncate">{{ item.label }}</span>{% if item.count %}<span class="aui-count">{{ item.count }}</span>{% endif %}
+            </a>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </nav>
+  </aside>
+  {% endif %}{% endfor %}
+  <div class="aui-scrim" data-aui-nav-close aria-hidden="true"></div>
+  {% if site.manifest %}
+  <dialog class="aui-install-help" id="aui-install-help" aria-labelledby="aui-install-help-title">
+    <img src="{% static site.pwa.icons.apple_touch %}" alt="" width="56" height="56">
+    <h2 id="aui-install-help-title">{% blocktranslate with name=site.install_name %}Install {{ name }}{% endblocktranslate %}</h2>
+    <ol>
+      <li>{% aui_icon "share" 15 %} {% blocktranslate %}Tap <b>Share</b> in the Safari toolbar.{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}Choose <b>Add to Home Screen</b>.{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}Confirm with <b>Add</b>.{% endblocktranslate %}</li>
+    </ol>
+    {% if site.pwa.ios_open_in_safari %}<p class="aui-install-note">{% translate 'The icon opens the admin in Safari, which remembers your sign-in.' %}</p>{% endif %}
+    <form method="dialog"><button>{% translate 'Got it' %}</button></form>
+  </dialog>
+  {% endif %}
+  {% endif %}
+
+  <div class="aui-main">
+    {% if not is_popup %}
+    {% block header %}
+      <header id="header" class="aui-top">
+        <div id="branding">{% block branding %}{% endblock %}</div>
+        {% if nav %}<button type="button" class="aui-menu-btn" data-aui-nav-open aria-label="{% translate 'Open the menu' %}" aria-expanded="false">{% aui_icon "menu" 18 %}</button>{% endif %}
+        <div class="aui-top-start">
+        {% block nav-breadcrumbs %}
+          <nav aria-label="{% translate 'Breadcrumbs' %}" class="aui-crumbs">
+            {% block breadcrumbs %}
+              <div class="breadcrumbs">
+                <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+                {% if title %} &rsaquo; {{ title }}{% endif %}
+              </div>
+            {% endblock %}
+          </nav>
+        {% endblock %}
+        </div>
+        {% if nav %}
+          <button type="button" class="aui-find" data-aui-palette-open>
+            {% aui_icon "search" 14 %}<span>{% translate 'Go to a page or search…' %}</span><kbd>⌘K</kbd>
+          </button>
+        {% endif %}
+        <div class="aui-top-end">
+          {% block usertools %}{% endblock %}
+          {% block nav-global %}{% endblock %}
+          <div class="aui-theme" role="group" aria-label="{% translate 'Theme' %}">
+            <button type="button" data-aui-theme="auto" title="{% translate 'Like the system' %}" aria-label="{% translate 'Like the system' %}">{% aui_icon "monitor" 14 %}</button>
+            <button type="button" data-aui-theme="light" title="{% translate 'Light' %}" aria-label="{% translate 'Light' %}">{% aui_icon "sun" 14 %}</button>
+            <button type="button" data-aui-theme="dark" title="{% translate 'Dark' %}" aria-label="{% translate 'Dark' %}">{% aui_icon "moon" 14 %}</button>
+          </div>
+        </div>
+      </header>
+    {% endblock %}
+    {% endif %}
+
+    <main id="content-start" class="content" tabindex="-1">
+      {% block messages %}
+        {% if messages %}
+          <ul class="messagelist">{% for message in messages %}
+            <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message|capfirst }}</li>
+          {% endfor %}</ul>
+        {% endif %}
+      {% endblock messages %}
+      <div id="content" class="{% block coltype %}colM{% endblock %}">
+        {% comment %}
+          The title and the page's buttons share one head, outside the content block, as in
+          Django 6.1. Django 5.2 and 6.0 also render the change form's buttons again inside the
+          content; the stylesheet hides that copy (#content-main > .object-tools).
+        {% endcomment %}
+        <div class="aui-page-head aui-content-head">
+          <div>
+            {% block pretitle %}{% endblock %}
+            {% block content_title %}{% if title %}<h1>{{ title }}</h1>{% endif %}{% endblock %}
+            {% block content_subtitle %}{% if subtitle %}<h2>{{ subtitle }}</h2>{% endif %}{% endblock %}
+          </div>
+          {% block object-tools %}{% endblock %}
+        </div>
+        {% block content %}{{ content }}{% endblock %}
+        {% block sidebar %}{% endblock %}
+        <br class="clear">
+      </div>
+    </main>
+    <footer id="footer">{% block footer %}{% endblock %}</footer>
+  </div>
+</div>
+
+{% if nav and not is_popup %}
+  {{ nav.palette|json_script:"aui-palette-data" }}
+  {% aui_palette as palette %}{{ palette|json_script:"aui-palette-config" }}
+  <dialog class="aui-palette" aria-label="{% translate 'Go to' %}">
+    <div class="aui-palette-input">{% aui_icon "search" %}<input type="text" placeholder="{% translate 'Go to a page or search…' %}" autocomplete="off" spellcheck="false"></div>
+    <ul role="listbox"></ul>
+    <footer><span><kbd>↑</kbd><kbd>↓</kbd> {% translate 'choose' %}</span><span><kbd>↵</kbd> {% translate 'open' %}</span><span><kbd>esc</kbd> {% translate 'close' %}</span></footer>
+  </dialog>
+{% endif %}
+{% block extrabody %}{% endblock extrabody %}
+</body>
+</html>

@@ -1,0 +1,13 @@
+{% load i18n super_ui %}
+{% if cl.search_fields %}
+<div id="toolbar" class="aui-search">
+<form id="changelist-search" method="get" role="search" aria-label="{% blocktranslate with name=cl.opts.verbose_name_plural %}Search {{ name }}{% endblocktranslate %}">
+  <label for="searchbar">{% aui_icon "search" 14 %}<span class="tw:sr-only">{% translate 'Search' %}</span></label>
+  <input type="search" name="{{ search_var }}" value="{{ cl.query }}" id="searchbar" placeholder="{% blocktranslate with name=cl.opts.verbose_name_plural|lower %}Search {{ name }}…{% endblocktranslate %}"{% if cl.search_help_text %} title="{{ cl.search_help_text }}" aria-describedby="searchbar_helptext"{% endif %}>
+  {% for pair in cl.params.items %}
+    {% if pair.0 != search_var %}<input type="hidden" name="{{ pair.0 }}" value="{{ pair.1 }}">{% endif %}
+  {% endfor %}
+  {% if cl.search_help_text %}<span id="searchbar_helptext" class="tw:sr-only">{{ cl.search_help_text }}</span>{% endif %}
+</form>
+</div>
+{% endif %}

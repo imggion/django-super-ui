@@ -1,0 +1,1301 @@
+/*
+ * django-super-ui: the console style for Django's admin. Built with Tailwind v4 into
+ * static/super_ui/super_ui.css, which ships in the package, so projects need no Node.
+ *
+ * - Utilities carry the `tw:` prefix and there is no preflight: Django's widgets keep their own
+ *   markup and classes (`hidden`, `collapse`, `inline`…), which a reset or an unprefixed utility
+ *   would break.
+ * - Django's base.css loads in the lowest layer (see templates/admin/base.html), so everything here
+ *   wins over its element rules; the sheets pages add themselves (changelists, forms, widgets) stay
+ *   unlayered, and the overrides below beat them on specificity.
+ * - Colours are tokens (--aui-*) and every Django variable points at them, so pages written against
+ *   the admin's variables follow without changes. SUPER_UI["THEME"] overrides tokens in a <style>
+ *   after this sheet (super_ui/theme.py); DESIGN.md lists them all.
+ * - `aui` stands for "admin UI": every class and token of the system starts with it.
+ */
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../templates";
+@source "../static/super_ui/super_ui.js";
+/* @source-project: `manage.py super_ui_build_css` adds the project's template folders here. */
+
+@theme inline {
+  --color-bg: var(--aui-bg);
+  --color-panel: var(--aui-panel);
+  --color-raise: var(--aui-raise);
+  --color-hover: var(--aui-hover);
+  --color-fg: var(--aui-fg);
+  --color-quiet: var(--aui-quiet);
+  --color-dim: var(--aui-dim);
+  --color-line: var(--aui-line);
+  --color-primary: var(--aui-primary);
+  --color-brand: var(--aui-brand);
+  --color-good: var(--aui-good);
+  --color-warn: var(--aui-warn);
+  --color-bad: var(--aui-bad);
+  --font-sans: var(--font-family-primary);
+  --font-mono: var(--font-family-monospace);
+}
+
+/* ------------------------------------------------------------------ tokens */
+/* Light by default; dark when the system asks for it (theme "auto") or when chosen ("dark"). The
+   theme lives on <html data-theme>, the same attribute and storage key as Django's own toggle. */
+:root {
+  /* Surfaces, from the page down to what floats over it. */
+  --aui-bg: #f7f7f8;
+  --aui-panel: #ffffff;
+  --aui-side: #fbfbfb;
+  --aui-rail: #ffffff;
+  --aui-top: #f7f7f8;
+  --aui-raise: #f2f2f4;
+  --aui-hover: #ebebee;
+  /* Text, loud to quiet. */
+  --aui-fg: #0a0a0a;
+  --aui-medium: #3f3f46;
+  --aui-quiet: #6b6b72;
+  --aui-dim: #9b9ba3;
+  /* Lines. */
+  --aui-line: #e6e6ea;
+  --aui-line-strong: #d4d4da;
+  --aui-row-line: #efeff2;
+  /* Action colour and its derivatives. */
+  --aui-primary: #2563eb;
+  --aui-primary-hover: #1d4ed8;
+  --aui-primary-fg: #ffffff;
+  --aui-accent-fg: #1d4ed8;
+  --aui-tint: rgb(37 99 235 / 0.08);
+  --aui-tint-line: rgb(37 99 235 / 0.35);
+  --aui-foot-selected: #eef4ff;
+  --aui-link: #2563eb;
+  --aui-link-hover: #1d4ed8;
+  /* Identity: the logo, the current-section marker, the wordmark. */
+  --aui-brand: var(--aui-primary);
+  --aui-wordmark: #3f3f46;
+  /* States. */
+  --aui-good: #16a34a;
+  --aui-warn: #ca8a04;
+  --aui-bad: #dc2626;
+  /* Buttons that are not the primary one. */
+  --aui-button: #ffffff;
+  --aui-button-fg: #0a0a0a;
+  --aui-button-hover: #f2f2f4;
+  --aui-shadow: rgb(15 15 20 / 0.14);
+  /* Charts: a quiet series ("what we bear", "the rest") and eight categories, checked for
+     contrast on both themes and told apart by colour-blind readers in pairs. */
+  --aui-muted-series: #d4d4d8;
+  --aui-series-1: #2a78d6;
+  --aui-series-2: #eb6834;
+  --aui-series-3: #1baf7a;
+  --aui-series-4: #eda100;
+  --aui-series-5: #e87ba4;
+  --aui-series-6: #008300;
+  --aui-series-7: #6250d6;
+  --aui-series-8: #e34948;
+  --aui-login-bg: var(--aui-bg);
+  /* Shape and type. */
+  --aui-radius: 10px;
+  --aui-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --aui-wordmark-font: var(--font-family-primary);
+  --message-debug-bg: #f2f2f4;
+  --message-info-bg: #eff6ff;
+  --message-success-bg: #f0fdf4;
+  --message-warning-bg: #fefce8;
+  --message-error-bg: #fef2f2;
+  color-scheme: light;
+
+  /* Django admin variables, all on the tokens above. */
+  --primary: var(--aui-primary);
+  --secondary: var(--aui-raise);
+  --accent: var(--aui-brand);
+  --primary-fg: var(--aui-primary-fg);
+  --body-fg: var(--aui-fg);
+  --body-bg: var(--aui-bg);
+  --body-quiet-color: var(--aui-quiet);
+  --body-medium-color: var(--aui-medium);
+  --body-loud-color: var(--aui-fg);
+  --header-color: var(--aui-fg);
+  --header-branding-color: var(--aui-fg);
+  --header-bg: var(--aui-bg);
+  --header-link-color: var(--aui-fg);
+  --breadcrumbs-fg: var(--aui-quiet);
+  --breadcrumbs-link-fg: var(--aui-quiet);
+  --breadcrumbs-bg: transparent;
+  --link-fg: var(--aui-link);
+  --link-hover-color: var(--aui-link-hover);
+  --link-selected-fg: var(--aui-fg);
+  --hairline-color: var(--aui-line);
+  --border-color: var(--aui-line-strong);
+  --error-fg: var(--aui-bad);
+  --darkened-bg: var(--aui-raise);
+  --selected-bg: var(--aui-hover);
+  --selected-row: var(--aui-tint);
+  --button-fg: var(--aui-button-fg);
+  --button-bg: var(--aui-button);
+  --button-hover-bg: var(--aui-button-hover);
+  --default-button-bg: var(--aui-primary);
+  --default-button-hover-bg: var(--aui-primary-hover);
+  --close-button-bg: var(--aui-dim);
+  --close-button-hover-bg: var(--aui-quiet);
+  --delete-button-bg: #b42323;
+  --delete-button-hover-bg: #9b1c1c;
+  --object-tools-fg: var(--aui-primary-fg);
+  --object-tools-bg: var(--aui-primary);
+  --object-tools-hover-bg: var(--aui-primary-hover);
+  --font-family-primary: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-family-monospace: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --aui-bg: #0b0b0c;
+    --aui-panel: #111113;
+    --aui-side: #111113;
+    --aui-rail: #070708;
+    --aui-top: #0b0b0c;
+    --aui-raise: #17171a;
+    --aui-hover: #1e1e22;
+    --aui-fg: #ededed;
+    --aui-medium: #c9c9ce;
+    --aui-quiet: #8b8b91;
+    --aui-dim: #5f5f66;
+    --aui-line: #232327;
+    --aui-line-strong: #303036;
+    --aui-row-line: #1b1b1e;
+    --aui-primary: #3b82f6;
+    --aui-primary-hover: #2f6fd8;
+    --aui-accent-fg: #bcd6ff;
+    --aui-tint: rgb(59 130 246 / 0.12);
+    --aui-tint-line: rgb(59 130 246 / 0.4);
+    --aui-foot-selected: #142036;
+    --aui-link: #7cb4ff;
+    --aui-link-hover: #a9ceff;
+    --aui-wordmark: #d4d4d8;
+    --aui-good: #22c55e;
+    --aui-warn: #eab308;
+    --aui-bad: #f87171;
+    --aui-button: #26262b;
+    --aui-button-fg: #ffffff;
+    --aui-button-hover: #303036;
+    --aui-shadow: rgb(0 0 0 / 0.7);
+    --aui-muted-series: #3f3f46;
+    --aui-series-1: #3987e5;
+    --aui-series-2: #d95926;
+    --aui-series-3: #199e70;
+    --aui-series-4: #c98500;
+    --aui-series-5: #d55181;
+    --aui-series-6: #0ca30c;
+    --aui-series-7: #9085e9;
+    --aui-series-8: #e66767;
+    --message-debug-bg: #26262b;
+    --message-info-bg: #13294b;
+    --message-success-bg: #0d2b1b;
+    --message-warning-bg: #352a07;
+    --message-error-bg: #3a1414;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --aui-bg: #0b0b0c;
+  --aui-panel: #111113;
+  --aui-side: #111113;
+  --aui-rail: #070708;
+  --aui-top: #0b0b0c;
+  --aui-raise: #17171a;
+  --aui-hover: #1e1e22;
+  --aui-fg: #ededed;
+  --aui-medium: #c9c9ce;
+  --aui-quiet: #8b8b91;
+  --aui-dim: #5f5f66;
+  --aui-line: #232327;
+  --aui-line-strong: #303036;
+  --aui-row-line: #1b1b1e;
+  --aui-primary: #3b82f6;
+  --aui-primary-hover: #2f6fd8;
+  --aui-accent-fg: #bcd6ff;
+  --aui-tint: rgb(59 130 246 / 0.12);
+  --aui-tint-line: rgb(59 130 246 / 0.4);
+  --aui-foot-selected: #142036;
+  --aui-link: #7cb4ff;
+  --aui-link-hover: #a9ceff;
+  --aui-wordmark: #d4d4d8;
+  --aui-good: #22c55e;
+  --aui-warn: #eab308;
+  --aui-bad: #f87171;
+  --aui-button: #26262b;
+  --aui-button-fg: #ffffff;
+  --aui-button-hover: #303036;
+  --aui-shadow: rgb(0 0 0 / 0.7);
+  --aui-muted-series: #3f3f46;
+  --aui-series-1: #3987e5;
+  --aui-series-2: #d95926;
+  --aui-series-3: #199e70;
+  --aui-series-4: #c98500;
+  --aui-series-5: #d55181;
+  --aui-series-6: #0ca30c;
+  --aui-series-7: #9085e9;
+  --aui-series-8: #e66767;
+  --message-debug-bg: #26262b;
+  --message-info-bg: #13294b;
+  --message-success-bg: #0d2b1b;
+  --message-warning-bg: #352a07;
+  --message-error-bg: #3a1414;
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------------------------- shell */
+html { background: var(--aui-bg); }
+body {
+  margin: 0;
+  background: var(--aui-bg);
+  color: var(--aui-fg);
+  font: 13px/1.5 var(--font-family-primary);
+  font-feature-settings: "tnum", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+* { scrollbar-color: var(--aui-line-strong) transparent; scrollbar-width: thin; }
+kbd {
+  display: inline-block;
+  padding: 0 5px;
+  border: 1px solid var(--aui-line-strong);
+  border-radius: 4px;
+  background: var(--aui-bg);
+  color: var(--aui-quiet);
+  font: 500 11px/18px var(--font-family-monospace);
+}
+.aui-icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+#container.aui-shell { display: flex; flex-direction: row; min-width: 0; min-height: 100vh; height: auto; padding: 0; }
+.aui-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* Rail: one icon per section, the brand mark on top, the account at the bottom. */
+.aui-rail, .aui-panel { box-sizing: border-box; }
+.aui-rail {
+  position: sticky; top: 0; z-index: 30;
+  flex: none; width: 52px; height: 100vh;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 12px 0;
+  background: var(--aui-rail);
+  border-right: 1px solid var(--aui-line);
+}
+.aui-rail a:link, .aui-rail a:visited { color: var(--aui-quiet); text-decoration: none; }
+.aui-mark { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 10px; border-radius: 8px; }
+.aui-rail a.aui-mark { color: var(--aui-brand); }
+.aui-rail a.aui-mark:hover { background: var(--aui-raise); }
+.aui-mark .aui-logo { width: 26px; height: 26px; }
+.aui-rail-link { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; transition: background-color 120ms, color 120ms; }
+.aui-rail a.aui-rail-link:hover, .aui-rail a.aui-rail-link.is-current { background: var(--aui-raise); color: var(--aui-fg); }
+.aui-rail-link.is-current::before { content: ""; position: absolute; left: -8px; top: 9px; bottom: 9px; width: 2px; border-radius: 2px; background: var(--aui-brand); }
+[data-tip]:hover::after, [data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%);
+  padding: 4px 8px; border-radius: 6px;
+  background: var(--aui-raise); border: 1px solid var(--aui-line-strong);
+  color: var(--aui-fg); font-size: 12px; white-space: nowrap; pointer-events: none;
+  box-shadow: 0 8px 20px -6px var(--aui-shadow);
+}
+.aui-spacer { flex: 1; }
+.aui-me { position: relative; margin-top: 8px; }
+.aui-me > summary {
+  display: grid; place-items: center; width: 30px; height: 30px;
+  border-radius: 999px; cursor: pointer; list-style: none;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--aui-brand) 70%, white), var(--aui-primary)); color: #fff; font-weight: 600; font-size: 12px;
+}
+.aui-me > summary::-webkit-details-marker { display: none; }
+
+/* Panel: the pages of the current section, grouped, with a rough row count. */
+.aui-panel {
+  position: sticky; top: 0; z-index: 20;
+  flex: none; width: 228px; height: 100vh; overflow-y: auto;
+  background: var(--aui-side);
+  border-right: 1px solid var(--aui-line);
+}
+.aui-panel-head { display: flex; align-items: center; height: 48px; padding: 0 16px; border-bottom: 1px solid var(--aui-line); font-size: 13.5px; font-weight: 600; }
+.aui-panel-body { padding-bottom: 24px; }
+.aui-group { padding: 14px 8px 0; }
+.aui-group-label { padding: 0 8px 6px; color: var(--aui-dim); font-size: 10.5px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; }
+.aui-panel a.aui-item {
+  display: flex; align-items: center; gap: 8px;
+  height: 30px; padding: 0 8px; border-radius: 6px;
+  color: var(--aui-quiet); text-decoration: none;
+  transition: background-color 120ms, color 120ms;
+}
+.aui-panel a.aui-item:hover { background: var(--aui-raise); color: var(--aui-fg); }
+.aui-panel a.aui-item.is-active { background: var(--aui-raise); color: var(--aui-fg); font-weight: 500; }
+.aui-panel a.aui-item .aui-icon, a.aui-dir-item .aui-icon { color: var(--aui-dim); transition: color 120ms; }
+.aui-panel a.aui-item:hover .aui-icon, .aui-panel a.aui-item.is-active .aui-icon, a.aui-dir-item:hover .aui-icon { color: var(--aui-fg); }
+.aui-count { margin-left: auto; color: var(--aui-dim); font: 11px var(--font-family-monospace); }
+
+/* Top bar: breadcrumbs, the palette button and the page's own header bits. */
+#header.aui-top {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 16px;
+  height: 48px; padding: 0 24px;
+  background: var(--aui-top);
+  border-bottom: 1px solid var(--aui-line);
+  color: var(--aui-fg);
+}
+.aui-has-nav #branding { display: none; }
+#branding { display: flex; }
+#branding h1, #branding #site-name { margin: 0; }
+a.aui-wordmark:link, a.aui-wordmark:visited { display: inline-flex; align-items: center; gap: 7px; color: var(--aui-wordmark); text-decoration: none; font: 600 19px/1 var(--aui-wordmark-font); letter-spacing: -0.01em; }
+.aui-wordmark .aui-logo { width: 22px; height: 22px; color: var(--aui-brand); }
+.aui-wordmark span { margin-left: 4px; padding: 2px 7px; border-radius: 6px; background: color-mix(in srgb, var(--aui-brand) 14%, transparent); color: var(--aui-brand); font: 600 11px/1.4 var(--font-family-primary); }
+.aui-top-start, .aui-top-end { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.aui-top-end { justify-content: flex-end; }
+.aui-crumbs { min-width: 0; }
+/* Django < 6.1 writes the trail as a div with › between links; 6.1 as an ol, one li per step. */
+div.breadcrumbs, ol.breadcrumbs {
+  padding: 0; margin: 0; border: 0;
+  background: none;
+  color: var(--aui-fg);
+  font-size: 13px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+ol.breadcrumbs { list-style: none; }
+ol.breadcrumbs li { display: inline; padding: 0; font-size: inherit; list-style: none; }
+ol.breadcrumbs li:not([aria-current="page"])::after { content: " \203A " / ""; color: var(--aui-dim); }
+.breadcrumbs a:link, .breadcrumbs a:visited { color: var(--aui-quiet); }
+.breadcrumbs a:hover { color: var(--aui-fg); }
+.aui-find {
+  display: flex; align-items: center; gap: 8px;
+  flex: 0 1 380px; min-width: 0; height: 32px; padding: 0 6px 0 10px;
+  border: 1px solid var(--aui-line); border-radius: 7px;
+  background: var(--aui-panel); color: var(--aui-quiet);
+  font: inherit; cursor: pointer;
+}
+.aui-find:hover { border-color: var(--aui-line-strong); color: var(--aui-fg); }
+.aui-find span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.aui-find kbd { margin-left: auto; }
+.aui-theme { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--aui-line); border-radius: 8px; background: var(--aui-panel); }
+.aui-theme button {
+  display: grid; place-items: center; width: 26px; height: 24px; padding: 0;
+  border: 0; border-radius: 6px; background: none; color: var(--aui-dim); cursor: pointer;
+}
+.aui-theme button:hover { color: var(--aui-fg); }
+:root[data-theme="auto"] .aui-theme [data-aui-theme="auto"],
+:root[data-theme="light"] .aui-theme [data-aui-theme="light"],
+:root[data-theme="dark"] .aui-theme [data-aui-theme="dark"] { background: var(--aui-hover); color: var(--aui-fg); }
+#user-tools { display: none; }
+
+/* Content area. */
+main.content { flex: 1; min-width: 0; }
+#content { padding: 24px 24px 72px; max-width: none; }
+#content > h1, .aui-page-head h1 { margin: 0 0 16px; color: var(--aui-fg); font-size: 20px; font-weight: 600; letter-spacing: -0.015em; }
+#content > h2, .aui-content-head h2 { margin: -10px 0 16px; color: var(--aui-quiet); font-size: 13px; font-weight: 400; }
+.aui-content-head h2 { margin: 4px 0 0; }
+/* The head stays out of the way on pages that bring their own (home, change list, custom pages). */
+.aui-content-head:not(:has(h1, h2, .object-tools li, .aui-sub)) { display: none; }
+.aui-page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.aui-page-head h1 { margin: 0; }
+.aui-sub { margin: 4px 0 0; color: var(--aui-quiet); font-size: 13px; }
+#footer { padding: 0; }
+.dashboard #content { width: auto; }
+
+ul.messagelist { margin: 0 0 16px; padding: 0; }
+ul.messagelist li {
+  margin: 0 0 8px; padding: 10px 14px 10px 40px;
+  border-radius: 8px; border: 1px solid var(--aui-line);
+  background-position: 14px 12px; color: var(--aui-fg);
+}
+.errornote { border: 1px solid var(--message-error-bg); border-radius: 8px; background: var(--message-error-bg); color: var(--aui-bad); }
+/* Paragraphs on custom pages may float a button (agent chats' CSV export): keep the float inside them. */
+#content-main > p { display: flow-root; }
+
+/* ------------------------------------------------------- shared components */
+/* Element-level restyles sit in their own layer above Django's: they beat base.css, yet any page's
+   own sheet (unlayered) still wins, so custom pages keep their links, tables and headings. */
+@layer aui-base {
+a:link, a:visited { color: var(--link-fg); }
+a:hover, a:focus { color: var(--link-hover-color); }
+tr:nth-child(odd), tr:nth-child(even), tr:nth-child(odd) + .row-form-errors { background: transparent; }
+.module {
+  margin: 0 0 16px;
+  background: var(--aui-panel);
+  border: 1px solid var(--aui-line);
+  border-radius: var(--aui-radius);
+  overflow: hidden;
+}
+.module h2, .module caption, .inline-group h2 {
+  padding: 11px 14px;
+  background: transparent;
+  border-bottom: 1px solid var(--aui-line);
+  color: var(--aui-fg);
+  font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; text-align: left;
+}
+.module h2 a, .module caption a { color: var(--aui-fg); }
+.module > p, .module > details { padding: 0 14px; }
+.module > table { width: 100%; }
+
+table { border-color: var(--aui-line); }
+thead th, tfoot td {
+  padding: 8px 12px;
+  background: var(--aui-panel);
+  border-top: 0; border-bottom: 1px solid var(--aui-line);
+  color: var(--aui-dim);
+  font-size: 11.5px; font-weight: 500; text-transform: none; letter-spacing: 0;
+}
+td, th { padding: 9px 12px; border-bottom: 1px solid var(--aui-row-line); font-size: 13px; }
+tr:hover > td, tr:hover > th[scope="row"] { background: transparent; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--aui-primary); }
+
+input[type="text"], input[type="password"], input[type="email"], input[type="url"], input[type="number"],
+input[type="tel"], input[type="search"], input[type="date"], input[type="datetime-local"], input[type="time"],
+textarea, select, .vTextField {
+  padding: 6px 9px;
+  border: 1px solid var(--aui-line-strong);
+  border-radius: 7px;
+  background-color: var(--aui-bg);
+  color: var(--aui-fg);
+  font: inherit;
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--aui-tint-line); outline-offset: 0; border-color: var(--aui-primary);
+}
+.button, input[type="submit"], input[type="button"], .submit-row input, a.button {
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font: 500 13px/1.3 var(--font-family-primary);
+}
+.button:not(.default), input[type="submit"]:not(.default), input[type="button"] { border-color: var(--aui-line-strong); }
+a.button:link, a.button:visited { display: inline-block; background: var(--aui-button); color: var(--aui-button-fg); text-decoration: none; }
+a.button:hover { background: var(--aui-button-hover); }
+.button.default, input[type="submit"].default, .submit-row input.default { color: #fff; }
+
+ul.object-tools {
+  position: static; float: none; display: flex; gap: 8px;
+  margin: 0; padding: 0;
+  font-size: 13px;
+}
+ul.object-tools li { float: none; height: auto; margin: 0; list-style: none; }
+.object-tools a:link, .object-tools a:visited {
+  float: none; display: inline-flex; align-items: center;
+  height: 30px; padding: 0 12px;
+  border: 1px solid var(--aui-line-strong); border-radius: 7px;
+  background: var(--aui-raise); color: var(--aui-fg);
+  font-size: 12.5px; font-weight: 500; letter-spacing: 0; text-transform: none;
+}
+.object-tools a:hover { background: var(--aui-hover); }
+.object-tools a.addlink:link, .object-tools a.addlink:visited {
+  padding-left: 30px;
+  border-color: transparent;
+  background: var(--aui-primary) var(--aui-add-icon) no-repeat left 11px center / 12px;
+  color: #fff;
+}
+.object-tools a.addlink:hover { background-color: var(--aui-primary-hover); }
+/* Django < 6.1 renders the change form's buttons a second time inside the content: the head has them. */
+#content-main > .object-tools { display: none; }
+}
+
+/* Forms: fieldsets as panels, the save bar stuck to the bottom. */
+fieldset.module { padding: 0; }
+.form-row { padding: 12px 14px; border-bottom: 1px solid var(--aui-line); }
+.aligned label { color: var(--aui-quiet); }
+/*
+  Django 6.1 stacks label, help and field in one column (.form-row > .flex-container). The console
+  keeps the label beside the field on wider screens, as 5.2 and 6.0 lay it out: a grid with the label
+  in the first column and the field, its errors and its help in the second.
+*/
+@media (min-width: 721px) {
+  .aligned .form-row > div.flex-container:not(.fieldBox):not(.checkbox-row):not(.form-multiline),
+  .aligned .form-row > fieldset:not(.flex-container):has(> legend) {
+    display: grid; grid-template-columns: 170px minmax(0, 1fr); column-gap: 10px; row-gap: 6px;
+    align-items: start; justify-items: start;
+  }
+  .aligned .form-row > div.flex-container:not(.fieldBox):not(.checkbox-row):not(.form-multiline) > label,
+  .aligned .form-row > fieldset:not(.flex-container) > legend {
+    grid-column: 1; grid-row: 1; width: auto; padding: 6px 0 0; overflow-wrap: anywhere;
+  }
+  .aligned .form-row > div.flex-container:not(.fieldBox):not(.checkbox-row):not(.form-multiline) > :not(label),
+  .aligned .form-row > fieldset:not(.flex-container) > :not(legend) { grid-column: 2; min-width: 0; max-width: 100%; }
+  .aligned .form-row > div.flex-container:not(.fieldBox):not(.checkbox-row):not(.form-multiline) > ul.errorlist { order: -1; }
+  .aligned .form-row > div.flex-container:not(.fieldBox):not(.checkbox-row):not(.form-multiline) > div.help { order: 1; margin: 0; padding: 0; }
+  .aligned .form-row > fieldset:not(.flex-container) > .flex-container { gap: 6px; }
+}
+/* "Date:" and "Time:" sit before their inputs (6.1 would put them on a line of their own). */
+.aligned p.datetime label { display: inline-block; width: auto; min-width: 0; padding: 0 6px 0 0; float: none; }
+.help, p.help, div.help, .help-tooltip { color: var(--aui-dim); }
+.submit-row {
+  position: sticky; bottom: 12px; z-index: 5;
+  margin: 16px 0 0; padding: 10px 12px;
+  background: var(--aui-raise);
+  border: 1px solid var(--aui-line-strong);
+  border-radius: var(--aui-radius);
+  box-shadow: 0 12px 30px -10px var(--aui-shadow);
+}
+.submit-row a.deletelink { border-radius: 7px; }
+.submit-row input.default { text-transform: none; }
+.inline-group .tabular tr.add-row td, .inline-group div.add-row { background: var(--aui-raise); border-bottom: 1px solid var(--aui-line); }
+.inline-related h3 { background: var(--aui-raise); color: var(--aui-quiet); border-bottom: 1px solid var(--aui-line); }
+
+/* ------------------------------------------------------------- change list */
+#changelist.aui-cl-card { display: block; overflow: visible; }
+.aui-cl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--aui-line); }
+#changelist #toolbar.aui-search { margin: 0; padding: 0; border: 0; background: none; }
+#changelist #toolbar.aui-search form {
+  display: flex; align-items: center; gap: 8px;
+  width: 300px; height: 30px; padding: 0 10px;
+  border: 1px solid var(--aui-line); border-radius: 7px;
+  background: var(--aui-bg); color: var(--aui-quiet);
+}
+#changelist #toolbar.aui-search form:focus-within { border-color: var(--aui-primary); }
+#changelist #toolbar.aui-search form label { display: flex; }
+#changelist #toolbar.aui-search form #searchbar {
+  flex: 1; height: auto; margin: 0; padding: 0;
+  border: 0; outline: 0; background: none; color: var(--aui-fg); font-size: 13px;
+}
+.aui-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.aui-chip { position: relative; }
+.aui-chip > summary {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 28px; padding: 0 9px;
+  border: 1px solid transparent; border-radius: 6px;
+  background: var(--aui-raise); color: var(--aui-quiet);
+  font-size: 12.5px; list-style: none; cursor: pointer; user-select: none;
+}
+.aui-chip > summary::-webkit-details-marker { display: none; }
+.aui-chip > summary:hover, .aui-chip[open] > summary { color: var(--aui-fg); background: var(--aui-hover); }
+.aui-chip.is-set > summary { border-color: var(--aui-tint-line); background: var(--aui-tint); color: var(--aui-fg); }
+.aui-chip.is-set > summary b { color: var(--aui-accent-fg); font-weight: 500; }
+a.aui-chip-clear:link, a.aui-chip-clear:visited { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 8px; color: var(--aui-quiet); font-size: 12.5px; }
+a.aui-chip-clear:hover { color: var(--aui-fg); }
+
+.aui-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 40;
+  min-width: 200px; max-height: 340px; overflow-y: auto;
+  margin: 0; padding: 4px;
+  background: var(--aui-raise);
+  border: 1px solid var(--aui-line-strong); border-radius: 9px;
+  box-shadow: 0 16px 40px -10px var(--aui-shadow);
+  list-style: none;
+}
+.aui-menu-up { top: auto; bottom: 0; left: calc(100% + 12px); min-width: 230px; }
+.aui-menu li { margin: 0; padding: 0; list-style: none; }
+.aui-menu a:link, .aui-menu a:visited, .aui-menu button {
+  box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 6px 10px; border: 0; border-radius: 6px;
+  background: none; color: var(--aui-fg);
+  font: 13px var(--font-family-primary); text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.aui-menu a:hover, .aui-menu button:hover { background: var(--aui-hover); }
+.aui-menu li.selected a { color: var(--aui-accent-fg); font-weight: 500; }
+.aui-menu li.selected a::after { content: "✓"; margin-left: auto; padding-left: 16px; color: var(--aui-primary); }
+.aui-menu form { margin: 0; }
+.aui-menu-head { padding: 8px 10px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--aui-line); font-weight: 500; }
+.aui-menu-head small { display: block; color: var(--aui-dim); font-weight: 400; }
+
+#changelist .toplinks, #changelist .xfull { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--aui-line); }
+.aui-table-wrap { overflow-x: auto; }
+#changelist #result_list { width: 100%; border-collapse: collapse; }
+#changelist #result_list thead th {
+  height: 34px; padding: 0;
+  background: var(--aui-panel);
+  border-top: 0; border-bottom: 1px solid var(--aui-line);
+  color: var(--aui-dim); white-space: nowrap; vertical-align: middle;
+}
+/* Headers: one style for all; the sorted column in the text colour with its arrow beside the name. */
+#changelist #result_list thead th .aui-th { display: flex; align-items: center; min-height: 34px; }
+#changelist #result_list thead th .aui-th-link, #changelist #result_list thead th .aui-th-text {
+  display: inline-flex; flex: 1; align-items: center; gap: 4px; padding: 0 12px; line-height: 34px;
+  color: var(--aui-dim); font-size: 11.5px; font-weight: 500; text-decoration: none; text-transform: none; letter-spacing: 0;
+}
+#changelist #result_list thead th .aui-th-link:hover { color: var(--aui-fg); text-decoration: none; }
+#changelist #result_list thead th.sorted .aui-th-link { color: var(--aui-fg); }
+#changelist #result_list thead th.sortable:hover { background: var(--aui-raise); }
+#changelist .aui-sort { color: var(--aui-primary); font-size: 12px; font-weight: 600; }
+#changelist .aui-sort-n { display: inline-grid; place-items: center; min-width: 14px; height: 14px; border-radius: 4px; background: var(--aui-tint); color: var(--aui-accent-fg); font: 600 9.5px var(--font-family-monospace); }
+#changelist #result_list thead th .aui-th-remove {
+  display: grid; place-items: center; flex: none; width: 20px; height: 20px; margin-right: 6px;
+  border-radius: 5px; color: var(--aui-dim); opacity: 0; transition: opacity 120ms;
+}
+#changelist #result_list thead th:hover .aui-th-remove, #changelist #result_list thead th .aui-th-remove:focus-visible { opacity: 1; }
+#changelist #result_list thead th .aui-th-remove:hover { background: var(--aui-hover); color: var(--aui-fg); }
+#changelist #result_list thead th.action-checkbox-column { width: 36px; padding: 0 0 0 14px; }
+#changelist #result_list tbody td, #changelist #result_list tbody th {
+  height: 36px; padding: 0 12px;
+  border-bottom: 1px solid var(--aui-row-line);
+  vertical-align: middle; white-space: nowrap;
+  max-width: 420px; overflow: hidden; text-overflow: ellipsis;
+  font-size: 13px;
+}
+#changelist #result_list tbody td.action-checkbox { width: 36px; padding: 0 0 0 14px; text-align: left; }
+#changelist #result_list tbody th a:link, #changelist #result_list tbody th a:visited { color: var(--aui-fg); font-weight: 500; }
+#changelist #result_list tbody tr:hover td, #changelist #result_list tbody tr:hover th { background: var(--aui-raise); }
+#changelist #result_list tbody tr.selected td, #changelist #result_list tbody tr.selected th { background: var(--selected-row); }
+#changelist #result_list img[src*="icon-yes"], #changelist #result_list img[src*="icon-no"] { width: 13px; }
+#changelist #result_list a { text-decoration: none; }
+#changelist #result_list a:hover { text-decoration: underline; }
+#changelist .aui-cl-card .xfull, #changelist .toplinks { display: flex; flex-wrap: wrap; gap: 6px; }
+#changelist .toplinks li { margin: 0; padding: 0; list-style: none; }
+/* Django 6.1 names the date links ("Filter by created at"): a quiet label before them. */
+#date-hierarchy-label { align-self: center; margin-right: 4px; color: var(--aui-dim); font-size: 12px; font-weight: 400; white-space: nowrap; }
+#changelist .toplinks a:link, #changelist .toplinks a:visited {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 9px;
+  border-radius: 6px; background: var(--aui-raise); color: var(--aui-quiet);
+  font-size: 12px; font-weight: 400; text-decoration: none;
+}
+#changelist .toplinks a:hover { color: var(--aui-fg); background: var(--aui-hover); }
+
+.aui-cl-foot {
+  position: sticky; bottom: 0; z-index: 5;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  min-height: 46px; padding: 8px 12px;
+  background: var(--aui-raise);
+  border-radius: 0 0 var(--aui-radius) var(--aui-radius);
+}
+#changelist .aui-cl-foot .aui-actions {
+  display: flex; align-items: center; gap: 10px;
+  width: auto; padding: 0; border: 0;
+  background: none; color: var(--aui-quiet); line-height: normal;
+}
+#changelist .aui-cl-foot .aui-actions.selected { background: none; border: 0; }
+#changelist .aui-cl-foot .aui-actions label { margin: 0; }
+#changelist .aui-cl-foot .aui-actions select {
+  height: 28px; margin: 0; padding: 0 8px;
+  border: 1px solid var(--aui-line-strong); border-radius: 6px;
+  background: var(--aui-bg); color: var(--aui-fg); font-size: 12.5px;
+}
+#changelist .aui-cl-foot .aui-actions .button {
+  height: 28px; margin: 0; padding: 0 12px;
+  border: 0; border-radius: 6px; box-shadow: none;
+  background: var(--aui-primary); color: #fff; font-size: 12.5px; line-height: 28px;
+}
+#changelist .aui-cl-foot .aui-actions .action-counter { color: var(--aui-fg); font-weight: 500; }
+.aui-cl-card:not(:has(.action-select:checked)) .aui-actions label,
+.aui-cl-card:not(:has(.action-select:checked)) .aui-actions .button { opacity: 0.45; }
+.aui-cl-card:has(.action-select:checked) .aui-cl-foot { background: var(--aui-foot-selected); box-shadow: inset 0 1px 0 var(--aui-tint-line); }
+#changelist .aui-cl-foot .paginator.aui-pages {
+  display: flex; align-items: center; gap: 10px;
+  width: auto; margin: 0 0 0 auto; padding: 0;
+  border: 0; background: none; overflow: visible;
+  color: var(--aui-quiet); font-size: 12.5px;
+}
+.aui-pages ul { display: flex; gap: 2px; margin: 0; padding: 0; }
+.aui-pages li { display: flex; align-items: center; list-style: none; margin: 0; padding: 0; color: var(--aui-dim); }
+.paginator.aui-pages a:link, .paginator.aui-pages a:visited, .paginator.aui-pages .this-page, .paginator.aui-pages [aria-current] {
+  display: inline-grid; place-items: center;
+  min-width: 26px; height: 26px; padding: 0 6px; margin: 0;
+  border-radius: 6px; background: none; color: var(--aui-quiet);
+  font: 12px var(--font-family-monospace);
+}
+.paginator.aui-pages a:hover { background: var(--aui-hover); color: var(--aui-fg); }
+/* The page you are on: filled, unmistakable. */
+.paginator.aui-pages .this-page, .paginator.aui-pages [aria-current], .paginator.aui-pages a[aria-current]:link, .paginator.aui-pages a[aria-current]:visited { background: var(--aui-primary); color: #fff; font-weight: 600; cursor: default; }
+.paginator.aui-pages .aui-page-step { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 6px; color: var(--aui-quiet); }
+.paginator.aui-pages .aui-page-step:not(.is-next) .aui-icon { transform: scaleX(-1); }
+.paginator.aui-pages .aui-page-step.is-off { opacity: 0.35; }
+.aui-pages-where { display: none; color: var(--aui-quiet); }
+.aui-cl-foot input[name="_save"] { margin-left: 8px; }
+.paginator.aui-pages a.showall:link, .paginator.aui-pages a.showall:visited { min-width: 0; font-family: var(--font-family-primary); text-decoration: none; }
+
+/* -------------------------------------------------------------------- home */
+.aui-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  background: var(--aui-panel); border: 1px solid var(--aui-line); border-radius: var(--aui-radius);
+  overflow: hidden;
+}
+.aui-stat, a.aui-stat:link, a.aui-stat:visited { display: grid; align-content: start; gap: 4px; padding: 14px 16px; color: var(--aui-fg); text-decoration: none; }
+/* Every tile draws its right and bottom edge one pixel past itself; the strip clips
+   the ones on its outer edge, so the dividers are right for any count and column number. */
+.aui-strip > .aui-stat::after {
+  content: ""; position: absolute; inset: 0 -1px -1px 0; z-index: 1; pointer-events: none;
+  border-right: 1px solid var(--aui-line); border-bottom: 1px solid var(--aui-line);
+}
+a.aui-stat:hover { background: var(--aui-raise); }
+.aui-stat-label { color: var(--aui-quiet); font-size: 12px; }
+.aui-stat-value { font: 500 22px/1.2 var(--font-family-monospace); letter-spacing: -0.02em; }
+.aui-stat-note { color: var(--aui-dim); font-size: 11.5px; }
+.aui-stat { position: relative; }
+.aui-stat-value.is-good { color: var(--aui-good); }
+.aui-stat-value.is-bad { color: var(--aui-bad); }
+
+.aui-card { background: var(--aui-panel); border: 1px solid var(--aui-line); border-radius: var(--aui-radius); overflow: hidden; }
+.aui-card > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 42px; box-sizing: border-box; padding: 0 14px; border-bottom: 1px solid var(--aui-line); font-weight: 500; }
+.aui-card > header a:link, .aui-card > header a:visited { display: inline-flex; align-items: center; gap: 8px; color: var(--aui-fg); text-decoration: none; }
+.aui-card > header a:hover { color: var(--aui-link); }
+.aui-periods { display: flex; border: 1px solid var(--aui-line); border-radius: 7px; overflow: hidden; background: var(--aui-panel); }
+.aui-periods a:link, .aui-periods a:visited { padding: 5px 12px; border-right: 1px solid var(--aui-line); color: var(--aui-quiet); font: 12px var(--font-family-monospace); text-decoration: none; }
+.aui-periods a:first-child { font-family: var(--font-family-primary); }
+.aui-periods a:last-child { border-right: 0; }
+.aui-periods a:hover { color: var(--aui-fg); }
+.aui-periods a[aria-current="page"] { background: var(--aui-raise); color: var(--aui-fg); }
+.aui-big { display: grid; gap: 6px; align-content: center; min-height: 170px; padding: 0 18px; }
+.aui-big strong { font: 500 40px/1 var(--font-family-monospace); letter-spacing: -0.03em; }
+.aui-big span { max-width: 420px; color: var(--aui-quiet); font-size: 12px; }
+a.aui-row-action:link, a.aui-row-action:visited {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px;
+  border: 1px solid var(--aui-line); border-radius: 6px; color: var(--aui-quiet); font-size: 12px; text-decoration: none;
+}
+a.aui-row-action:hover { border-color: var(--aui-line-strong); background: var(--aui-hover); color: var(--aui-fg); }
+.aui-card-foot { display: flex; gap: 12px; align-items: center; min-height: 40px; padding: 0 14px; border-top: 1px solid var(--aui-line); color: var(--aui-dim); font-size: 11.5px; }
+.aui-card-foot a:link, .aui-card-foot a:visited { margin-left: auto; color: var(--aui-quiet); text-decoration: none; }
+.aui-card-foot a:hover { color: var(--aui-fg); }
+.aui-quiet { color: var(--aui-dim); }
+.aui-watch { margin: 0; padding: 6px; list-style: none; }
+.aui-watch li { list-style: none; }
+.aui-watch a:link, .aui-watch a:visited { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 6px; color: var(--aui-fg); text-decoration: none; }
+.aui-watch a:hover { background: var(--aui-raise); }
+.aui-watch-dot { flex: none; width: 7px; height: 7px; border-radius: 99px; background: var(--aui-line-strong); }
+.aui-watch-dot.is-bad { background: var(--aui-bad); }
+.aui-watch-dot.is-warn { background: var(--aui-warn); }
+.aui-watch-text { flex: 1; min-width: 0; }
+.aui-watch-text small { display: block; color: var(--aui-dim); font-size: 11.5px; }
+.aui-watch strong { font: 500 14px var(--font-family-monospace); color: var(--aui-quiet); }
+.aui-watch strong.is-bad { color: var(--aui-bad); }
+.aui-watch strong.is-warn { color: var(--aui-warn); }
+
+.aui-dir-head { margin: 32px 0 12px; }
+.aui-dir-head h2 { margin: 0; color: var(--aui-fg); font-size: 15px; font-weight: 600; }
+.aui-directory { columns: 3 300px; column-gap: 16px; }
+.aui-dir-card { break-inside: avoid; margin-bottom: 16px; }
+.aui-dir-card > header .aui-icon { color: var(--aui-quiet); }
+.aui-dir-group { padding: 10px 6px 4px; }
+.aui-dir-group + .aui-dir-group { border-top: 1px solid var(--aui-row-line); }
+.aui-dir-group .aui-group-label { padding: 0 8px 4px; }
+a.aui-dir-item:link, a.aui-dir-item:visited {
+  display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px;
+  border-radius: 6px; color: var(--aui-medium); text-decoration: none;
+}
+a.aui-dir-item:hover { background: var(--aui-raise); color: var(--aui-fg); }
+.aui-recent ul { margin: 0; padding: 6px 0; list-style: none; }
+.aui-recent li { display: flex; gap: 10px; padding: 6px 14px; list-style: none; }
+.aui-recent li > div { min-width: 0; }
+.aui-recent li a:link, .aui-recent li a:visited, .aui-recent li span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--aui-fg); text-decoration: none; }
+.aui-recent li a:hover { color: var(--aui-link); }
+.aui-recent small { display: block; color: var(--aui-dim); font-size: 11.5px; }
+.aui-dot { flex: none; width: 7px; height: 7px; margin-top: 7px; border-radius: 99px; background: var(--aui-primary); }
+.aui-dot.is-add { background: var(--aui-good); }
+.aui-dot.is-del { background: var(--aui-bad); }
+.aui-empty { padding: 14px; color: var(--aui-dim); }
+
+/* ----------------------------------------------------------------- palette */
+dialog.aui-palette {
+  width: min(560px, calc(100vw - 32px)); margin: 12vh auto auto; padding: 0;
+  border: 1px solid var(--aui-line-strong); border-radius: 12px;
+  background: var(--aui-raise); color: var(--aui-fg);
+  box-shadow: 0 30px 80px -20px var(--aui-shadow);
+}
+dialog.aui-palette::backdrop { background: rgb(0 0 0 / 0.4); backdrop-filter: blur(2px); }
+.aui-palette-input { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 16px; border-bottom: 1px solid var(--aui-line); color: var(--aui-quiet); }
+.aui-palette-input input[type="text"] { flex: 1; padding: 0; border: 0; outline: 0; background: none; color: var(--aui-fg); font-size: 15px; }
+.aui-palette ul { max-height: 360px; overflow-y: auto; margin: 0; padding: 6px; list-style: none; }
+.aui-palette li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 7px; cursor: pointer; list-style: none; }
+.aui-palette li[aria-selected="true"] { background: var(--aui-hover); }
+.aui-palette li small { color: var(--aui-dim); font-size: 12px; }
+.aui-palette li.is-empty { color: var(--aui-dim); cursor: default; }
+.aui-palette li { transition: background-color 120ms ease; }
+.aui-palette li span { transition: transform 160ms var(--aui-ease-out, ease); }
+.aui-palette li[aria-selected="true"] span { transform: translateX(2px); }
+/* The palette drops in and the rows follow it; closing plays it backwards. */
+@keyframes aui-palette-in { from { opacity: 0; transform: translateY(-10px) scale(0.97); } }
+@keyframes aui-palette-out { to { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+@keyframes aui-backdrop-in { from { opacity: 0; } }
+@keyframes aui-backdrop-out { to { opacity: 0; } }
+@keyframes aui-row-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: no-preference) {
+  dialog.aui-palette[open] { animation: aui-palette-in 260ms var(--aui-ease-out, ease) both; }
+  dialog.aui-palette[open]::backdrop { animation: aui-backdrop-in 200ms ease both; }
+  dialog.aui-palette.is-closing { animation: aui-palette-out 150ms ease-in both; }
+  dialog.aui-palette.is-closing::backdrop { animation: aui-backdrop-out 150ms ease-in both; }
+  .aui-palette ul.is-fresh li { animation: aui-row-in 280ms var(--aui-ease-out, ease) calc(60ms + var(--aui-i, 0ms)) backwards; }
+}
+.aui-palette footer { display: flex; gap: 16px; padding: 8px 14px; border-top: 1px solid var(--aui-line); color: var(--aui-dim); font-size: 11.5px; }
+.aui-palette footer kbd { margin-right: 3px; }
+
+/* ------------------------------------------------------------------- login */
+/* The form centred on the page colour. With a picture (LOGIN video or image) the page splits in
+   two, the picture fading in under the form; phones stack them, the picture as a band on top. */
+body.login { background: var(--aui-login-bg); }
+.login #container.aui-shell, .login .aui-main, .login main.content, .login #content {
+  display: block; width: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none;
+}
+.login #content > .clear, .login #footer { display: none; }
+.login .messagelist { position: fixed; top: 16px; left: 16px; right: 16px; z-index: 5; max-width: 420px; }
+.aui-login { position: relative; display: grid; grid-template-columns: 1fr; min-height: 100vh; min-height: 100dvh; overflow: hidden; background: var(--aui-login-bg); }
+.aui-login.has-media { grid-template-columns: 1fr 1fr; }
+.aui-login-side { position: relative; z-index: 1; display: grid; place-items: center; padding: 48px 24px; }
+.aui-login-box { width: min(340px, 100%); }
+.aui-login-brand { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 32px; color: var(--aui-fg); }
+.aui-login-brand .aui-logo { width: 44px; height: 44px; color: var(--aui-brand); }
+.aui-login-brand span { display: flex; align-items: baseline; gap: 6px; font: 600 26px/1 var(--aui-wordmark-font); letter-spacing: -0.015em; }
+.aui-login-brand small { color: var(--aui-dim); font: 500 15px var(--font-family-primary); letter-spacing: 0; }
+#login-form { display: grid; gap: 12px; }
+.aui-login-field { display: grid; gap: 6px; }
+.aui-login-field input {
+  width: 100%; height: 46px; box-sizing: border-box; padding: 0 14px;
+  border: 1px solid var(--aui-line-strong); border-radius: 10px; background: var(--aui-panel); color: var(--aui-fg);
+  font: 15px var(--font-family-primary); text-align: center; transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.aui-login-field input::placeholder { color: var(--aui-dim); }
+.aui-login-field input:focus { outline: 0; border-color: var(--aui-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--aui-primary) 22%, transparent); }
+.aui-login-field input[aria-invalid="true"] { border-color: var(--aui-bad); }
+.aui-login-error { margin: 0; color: var(--aui-bad); font-size: 12.5px; text-align: center; }
+.aui-login-submit {
+  height: 46px; margin-top: 4px; border: 0; border-radius: 10px; background: var(--aui-primary); color: #fff;
+  font: 600 15px var(--font-family-primary); cursor: pointer; transition: filter 120ms ease, transform 120ms ease;
+}
+.aui-login-submit:hover { filter: brightness(1.08); }
+.aui-login-submit:active { transform: scale(0.99); }
+.aui-login-reset:link, .aui-login-reset:visited { justify-self: center; margin-top: 4px; color: var(--aui-quiet); font-size: 13px; text-decoration: none; }
+.aui-login-reset:hover { color: var(--aui-fg); }
+.aui-login-box .errornote { margin: 0 0 14px; text-align: center; }
+/* The picture is drawn at 116% of the page height so no edge shows above or below; centred on the
+   right half it runs under the form and fades into the page before reaching it. */
+.aui-login-media {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #000; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 30%, #000 58%);
+  mask-image: linear-gradient(to right, transparent 30%, #000 58%);
+}
+.aui-login-media video, .aui-login-media img {
+  position: absolute; top: 50%; left: 75%; transform: translate(-50%, -50%);
+  width: auto; height: 116%; max-width: none;
+}
+@media (max-width: 820px) {
+  .aui-login.has-media { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  /* Phones: a band on top, as tall as needed to hide the edges, fading out into the form below. */
+  .aui-login-media {
+    position: relative; inset: auto; order: -1; height: 36vh; height: 36dvh; min-height: 220px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
+    mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  }
+  .aui-login-media video, .aui-login-media img { left: 50%; }
+  .aui-login-side { place-items: start center; margin-top: -24px; padding: 0 20px 40px; }
+}
+/* The form arrives piece by piece, the picture fades in behind it. */
+@keyframes aui-login-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .aui-login-brand, .aui-login-box .errornote, .aui-login-field, .aui-login-submit, .aui-login-reset {
+    animation: aui-rise 600ms var(--aui-ease-out) backwards;
+  }
+  .aui-login-brand { animation-delay: 60ms; }
+  .aui-login-field:nth-of-type(1) { animation-delay: 140ms; }
+  .aui-login-field:nth-of-type(2) { animation-delay: 200ms; }
+  .aui-login-submit { animation-delay: 260ms; }
+  .aui-login-reset { animation-delay: 320ms; }
+  .aui-login-media :is(video, img) { animation: aui-login-fade 1200ms ease backwards; }
+}
+
+/* ------------------------------------------------------------------ narrow */
+/* Invisible tooltips and wide tables never widen the page. */
+.aui-main { overflow-x: clip; }
+/* Wide tables scroll sideways inside their card instead. */
+#changelist .results, .module:has(> table) { overflow-x: auto; }
+.aui-menu-btn {
+  display: none; place-items: center; flex: none; width: 32px; height: 32px; padding: 0;
+  border: 1px solid var(--aui-line); border-radius: 7px; background: var(--aui-panel); color: var(--aui-quiet); cursor: pointer;
+}
+.aui-menu-btn:hover { color: var(--aui-fg); }
+.aui-scrim { display: none; }
+.aui-panel:not(.is-shown) { display: none; }
+
+/* Below 1100px the section's pages slide in beside the rail; below 720px the rail slides in too. */
+@media (max-width: 1100px) {
+  .aui-has-nav .aui-menu-btn { display: grid; }
+  .aui-panel {
+    position: fixed; top: 0; bottom: 0; left: 52px; z-index: 45; height: auto;
+    box-shadow: 16px 0 40px -20px var(--aui-shadow);
+    transform: translateX(calc(-100% - 52px)); visibility: hidden;
+    transition: transform 200ms ease, visibility 0s linear 200ms;
+  }
+  .aui-nav-open .aui-panel { transform: none; visibility: visible; transition: transform 200ms ease; }
+  .aui-nav-open .aui-rail { z-index: 46; } /* above the scrim, so another section can be picked */
+  /* While the drawer is open the rail marks the section whose pages it shows. */
+  .aui-nav-open .aui-rail a.aui-rail-link.is-current:not(.is-shown) { background: none; color: var(--aui-quiet); }
+  .aui-nav-open .aui-rail a.aui-rail-link.is-shown { background: var(--aui-raise); color: var(--aui-fg); }
+  .aui-scrim {
+    display: block; position: fixed; inset: 0; z-index: 40;
+    background: rgb(0 0 0 / 0.45); opacity: 0; pointer-events: none; transition: opacity 200ms ease;
+  }
+  .aui-nav-open .aui-scrim { opacity: 1; pointer-events: auto; }
+  .aui-nav-open { overflow: hidden; }
+}
+@media (max-width: 720px) {
+  .aui-rail {
+    position: fixed; left: 0; top: 0; bottom: 0; z-index: 46; height: auto;
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform 200ms ease, visibility 0s linear 200ms;
+  }
+  .aui-nav-open .aui-rail { transform: none; visibility: visible; transition: transform 200ms ease; }
+  [data-tip]:hover::after { display: none; }
+  /* Change forms: label above the field, nothing wider than the panel. */
+  .aligned .form-row > div, .aligned .form-row .flex-container, .aligned .form-row .fieldBox { max-width: 100%; min-width: 0; width: auto; }
+  .aligned .form-row .flex-container { flex-wrap: wrap; align-items: flex-start; }
+  /* The save bar stays reachable but takes two short rows, not four tall ones. */
+  .submit-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 8px; }
+  .submit-row > * { margin: 0; min-width: 0; grid-column: span 3; order: 3; }
+  .submit-row input, .submit-row a.deletelink, .submit-row a.closelink {
+    width: 100%; height: 38px; padding: 0 8px; box-sizing: border-box; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; text-align: center; white-space: normal; line-height: 1.15;
+  }
+  .submit-row > input.default { grid-column: 1 / -1; order: 1; }
+  .submit-row:has(> .deletelink) > input.default { grid-column: span 4; }
+  .submit-row > .deletelink { grid-column: span 2; order: 2; }
+  .submit-row a.deletelink:link, .submit-row a.deletelink:visited { color: #fff; }
+  .aligned .form-row .flex-container > * { min-width: 0; max-width: 100%; }
+  .aligned .form-row p, .aligned .form-row bdi { overflow-wrap: anywhere; }
+  .aligned .form-row label:not(.vCheckboxLabel) { width: 100%; padding: 0 0 4px; float: none; }
+  .aligned .form-row input:not([type=checkbox]):not([type=radio]):not([type=file]), .aligned .form-row select, .aligned .form-row textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
+  .aligned .form-row .related-widget-wrapper { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; }
+  form .aligned div.help, form .aligned p.help, form .aligned ul.errorlist, .aligned .form-row .help, .aligned .form-row .readonly { margin-left: 0; padding-left: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .aui-find span, .aui-find kbd { display: none; }
+  .aui-find { flex: none; width: 32px; height: 32px; padding: 0; justify-content: center; }
+  .aui-top-start { display: none; }
+  #header.aui-top { gap: 8px; padding: 0 12px; }
+  .aui-top-end { flex: 1 1 auto; }
+  #content { padding: 16px 12px 72px; }
+  .aui-page-head { gap: 12px; }
+  .aui-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aui-stat, a.aui-stat:link, a.aui-stat:visited { padding: 12px; }
+  .aui-stat:last-child:nth-child(odd) { grid-column: span 2; }
+  .aui-stat-value { font-size: 19px; }
+  .aui-axis { font-size: 10px; }
+  .aui-directory { columns: 1; }
+  .aui-row-action span { display: none; }
+  /* Headers stay one line and the sorted one still reads as sorted; the remove cross is always there. */
+  #changelist #result_list thead th .aui-th-remove { opacity: 1; }
+  /* Footer: actions on one line, then the pager with big targets and where you are. */
+  .aui-cl-foot { gap: 10px; padding: 10px; }
+  #changelist .aui-cl-foot .aui-actions { flex: 1 1 100%; flex-wrap: wrap; }
+  #changelist .aui-cl-foot .aui-actions label { flex: 1; min-width: 0; }
+  #changelist .aui-cl-foot .aui-actions select { width: 100%; height: 36px; }
+  #changelist .aui-cl-foot .aui-actions .button { height: 36px; line-height: 36px; }
+  #changelist .aui-cl-foot .aui-actions .action-counter { flex: 1 1 100%; }
+  #changelist .aui-cl-foot .paginator.aui-pages { flex: 1 1 100%; flex-wrap: wrap; justify-content: space-between; margin: 0; row-gap: 6px; }
+  .aui-pages ul { flex: 1 1 100%; justify-content: space-between; }
+  /* On a phone: previous, the page you are on, next. */
+  .aui-pages li:not(:first-child):not(:last-child):not(:has([aria-current])) { display: none; }
+  .paginator.aui-pages a:link, .paginator.aui-pages a:visited, .paginator.aui-pages .this-page, .paginator.aui-pages [aria-current], .paginator.aui-pages .aui-page-step {
+    min-width: 36px; height: 36px; font-size: 13px;
+  }
+  .aui-pages-where { display: inline; }
+  .paginator.aui-pages .aui-page-step { border: 1px solid var(--aui-line-strong); background: var(--aui-panel); color: var(--aui-fg); }
+  /* Search on its own line, the filters on one line that scrolls sideways; a filter's menu
+     opens as a sheet from the bottom so the scrolling row never clips it. */
+  .aui-cl-bar { gap: 8px; padding: 10px; }
+  #changelist #toolbar.aui-search { flex: 1 1 100%; }
+  #changelist #toolbar.aui-search form { width: 100%; box-sizing: border-box; }
+  .aui-chips {
+    flex: 1 1 100%; flex-wrap: nowrap; min-width: 0;
+    margin: 0 -10px; padding: 0 10px 2px; overflow-x: auto; scrollbar-width: none;
+  }
+  .aui-chips::-webkit-scrollbar { display: none; }
+  .aui-chip, a.aui-chip-clear { flex: none; }
+  .aui-chip > summary { white-space: nowrap; }
+  .aui-chip[open] > .aui-menu {
+    position: fixed; top: auto; right: 12px; bottom: 12px; left: 12px; z-index: 60;
+    min-width: 0; max-height: 60vh; padding: 6px;
+  }
+  .aui-chip[open] > .aui-menu a:link, .aui-chip[open] > .aui-menu a:visited { box-sizing: border-box; min-height: 0; padding: 10px 12px; white-space: normal; }
+  .aui-chip[open] > .aui-menu li { padding: 0; }
+  #changelist .toplinks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #changelist .toplinks::-webkit-scrollbar { display: none; }
+  #changelist .toplinks li { flex: none; }
+  #changelist .toplinks a:link, #changelist .toplinks a:visited { white-space: nowrap; }
+  .aui-chip[open]::before { content: ""; position: fixed; inset: 0; z-index: 59; background: rgb(0 0 0 / 0.35); }
+  .aui-page-head .object-tools a:link, .aui-page-head .object-tools a:visited { height: 32px; }
+}
+
+/* App pages (admin/<app>/): the app's models as a plain list. */
+.aui-app-models th { font-weight: 500; }
+.aui-app-models th a:link, .aui-app-models th a:visited { color: var(--aui-fg); text-decoration: none; }
+.aui-app-model-actions { text-align: right; white-space: nowrap; }
+.aui-app-model-actions a:link, .aui-app-model-actions a:visited { margin-left: 14px; color: var(--aui-quiet); text-decoration: none; }
+.aui-app-model-actions a:hover { color: var(--aui-fg); }
+
+/* ----------------------------------------------------------------- install */
+.aui-menu [hidden] { display: none; }
+.aui-install-help {
+  width: min(340px, calc(100vw - 32px)); padding: 24px 22px 18px; box-sizing: border-box;
+  border: 1px solid var(--aui-line); border-radius: 16px; background: var(--aui-panel); color: var(--aui-fg);
+  box-shadow: 0 24px 60px -20px var(--aui-shadow); text-align: center;
+}
+.aui-install-help::backdrop { background: rgb(0 0 0 / 0.45); }
+.aui-install-help img { display: block; margin: 0 auto 10px; border-radius: 13px; }
+.aui-install-help h2 { margin: 0 0 12px; padding: 0; background: none; color: var(--aui-fg); font-size: 16px; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.aui-install-help ol { margin: 0 0 16px; padding: 0 0 0 20px; text-align: left; color: var(--aui-quiet); font-size: 13.5px; line-height: 1.5; }
+.aui-install-help li { margin: 0 0 6px; padding: 0; list-style: decimal; }
+.aui-install-help li b { color: var(--aui-fg); font-weight: 600; }
+.aui-install-help li .aui-icon { vertical-align: -2px; color: var(--aui-primary); }
+.aui-install-note { margin: -6px 0 16px; color: var(--aui-dim); font-size: 12.5px; }
+.aui-install-help form { margin: 0; }
+.aui-install-help button {
+  width: 100%; height: 40px; border: 0; border-radius: 9px; background: var(--aui-primary); color: #fff;
+  font: 600 14px var(--font-family-primary); cursor: pointer;
+}
+
+/* --------------------------------------------------------------------- ids */
+.aui-id {
+  position: relative; display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px; border: 1px solid var(--aui-line); border-radius: 6px; background: var(--aui-raise);
+  color: var(--aui-fg); font: 500 12px/1.5 var(--font-family-monospace); cursor: pointer; white-space: nowrap;
+}
+.aui-id span { user-select: all; }
+.aui-id:hover { border-color: var(--aui-line-strong); }
+.aui-id:not([aria-expanded="true"]) span:not(.is-whole)::after { content: "…"; color: var(--aui-dim); }
+.aui-id[aria-expanded="true"] { width: calc(19ch + 16px); white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.aui-id[data-copied]::after {
+  content: attr(data-copied); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
+  padding: 3px 8px; border-radius: 6px; background: var(--aui-fg); color: var(--aui-bg);
+  font: 500 11px var(--font-family-primary); white-space: nowrap; pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ layout */
+/* Home widgets on six columns: full, half, third, two thirds. */
+.aui-widgets { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.aui-widget { min-width: 0; grid-column: span 6; }
+.aui-widget.is-half { grid-column: span 3; }
+.aui-widget.is-third { grid-column: span 2; }
+.aui-widget.is-two-thirds { grid-column: span 4; }
+.aui-widget:only-child { grid-column: 1 / -1; }
+.aui-widget > .aui-card:only-child { height: 100%; box-sizing: border-box; }
+/* Grids for cards on any page: two even columns, three, or a wide one beside a narrow one. */
+.aui-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.aui-grid.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.aui-grid.is-wide { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.aui-grid.is-hero { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+/* Cards of one height whose lists scroll inside (--aui-card-h, 330px by default). */
+.aui-grid.is-fixed > .aui-card { display: flex; flex-direction: column; height: var(--aui-card-h, 330px); }
+.aui-grid.is-fixed > .aui-card > :not(header):not(footer) { flex: 1; min-height: 0; overflow-y: auto; }
+/* A column of blocks 16px apart. */
+.aui-stack { display: grid; gap: 16px; min-width: 0; }
+.aui-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.aui-page-actions:empty { display: none; }
+
+/* Card parts: a header bar (title, meta or legend on the right), a padded body, notes, a footer. */
+.aui-card > header h2, .aui-card > header h3 {
+  margin: 0; padding: 0; background: none; border: 0;
+  color: var(--aui-fg); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none;
+}
+.aui-meta { margin-left: auto; color: var(--aui-dim); font-size: 11.5px; font-weight: 400; }
+.aui-card-body { padding: 14px; }
+.aui-note { margin: 0 0 12px; color: var(--aui-dim); font-size: 12px; line-height: 1.45; }
+.aui-card > .aui-note { margin: 10px 14px 0; }
+.aui-empty.is-big { padding: 48px 14px; text-align: center; color: var(--aui-quiet); }
+
+/* Sticky tabs to a long page's sections, under the top bar; the one in view is marked. */
+.aui-tabs {
+  position: sticky; top: 48px; z-index: 6;
+  display: flex; align-items: center; gap: 2px;
+  margin: -24px -24px 20px; padding: 0 24px;
+  background: var(--aui-top);
+  border-bottom: 1px solid var(--aui-line);
+}
+.aui-tabs > nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.aui-tabs > nav a:link, .aui-tabs > nav a:visited {
+  padding: 12px 10px; margin-bottom: -1px; border-bottom: 2px solid transparent;
+  color: var(--aui-quiet); white-space: nowrap; text-decoration: none;
+}
+.aui-tabs > nav a:hover { color: var(--aui-fg); }
+.aui-tabs > nav a.is-on { color: var(--aui-fg); border-color: var(--aui-fg); }
+.aui-tabs-aside { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.aui-tabs .aui-periods a:link, .aui-tabs .aui-periods a:visited { padding: 4px 10px; }
+.aui-tabs ~ * [id], .aui-tabs ~ [id] { scroll-margin-top: 110px; }
+
+/* ------------------------------------------------------------------ tables */
+/* A table edge to edge in its card: dim headers, numbers right-aligned in mono. */
+.aui-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+.aui-scroll.is-tall { max-height: 440px; overflow-y: auto; }
+table.aui-table { width: 100%; border-collapse: collapse; }
+.aui-table th {
+  position: sticky; top: 0; z-index: 1;
+  padding: 8px 12px; border: 0; border-bottom: 1px solid var(--aui-line); background: var(--aui-panel);
+  color: var(--aui-dim); font-size: 11.5px; font-weight: 500; text-align: left; text-transform: none; letter-spacing: 0; white-space: nowrap;
+}
+.aui-table td { padding: 8px 12px; border-bottom: 1px solid var(--aui-row-line); vertical-align: middle; font-size: 13px; }
+.aui-table tbody tr:last-child td { border-bottom: 0; }
+.aui-table th:first-child, .aui-table td:first-child { padding-left: 14px; }
+.aui-table th:last-child, .aui-table td:last-child { padding-right: 14px; }
+.aui-table .is-num { text-align: right; font-family: var(--font-family-monospace); white-space: nowrap; }
+.aui-table .is-strong { font-weight: 600; }
+.aui-table .is-quiet { color: var(--aui-dim); }
+.aui-table .is-gain { color: var(--aui-good); }
+.aui-table .is-loss { color: var(--aui-bad); }
+.aui-table .is-action { width: 1%; white-space: nowrap; text-align: right; }
+.aui-table tbody tr:hover td { background: var(--aui-raise); }
+.aui-table td a:link, .aui-table td a:visited { color: var(--aui-fg); text-decoration: none; }
+.aui-table td a:hover { color: var(--aui-link); }
+.aui-pill { display: inline-block; padding: 1px 7px; border: 1px solid var(--aui-line); border-radius: 5px; color: var(--aui-quiet); font: 500 11.5px/1.5 var(--font-family-primary); white-space: nowrap; }
+
+/* Label / value lines with a total, and a headline number. */
+.aui-summary { display: grid; gap: 6px; }
+.aui-summary > div { display: flex; justify-content: space-between; gap: 12px; }
+.aui-summary > div span:first-child { color: var(--aui-quiet); }
+.aui-summary > div span:last-child { font-family: var(--font-family-monospace); }
+.aui-summary > .is-total { padding-top: 8px; border-top: 1px solid var(--aui-line); font-weight: 600; }
+.aui-summary > .is-total span:first-child { color: var(--aui-fg); }
+.aui-value { font: 500 32px/1.1 var(--font-family-monospace); letter-spacing: -0.03em; color: var(--aui-fg); }
+.aui-value.is-good { color: var(--aui-good); }
+.aui-value.is-bad { color: var(--aui-bad); }
+.aui-value small { margin-left: 8px; color: var(--aui-quiet); font: 13px var(--font-family-primary); letter-spacing: 0; }
+
+/* ------------------------------------------------------------------ charts */
+/* Tones: every chart part takes its colour from --aui-c, set by an aui-tone-* class. */
+.aui-tone-primary { --aui-c: var(--aui-primary); }
+.aui-tone-brand { --aui-c: var(--aui-brand); }
+.aui-tone-muted { --aui-c: var(--aui-muted-series); }
+.aui-tone-good { --aui-c: var(--aui-good); }
+.aui-tone-warn { --aui-c: var(--aui-warn); }
+.aui-tone-bad { --aui-c: var(--aui-bad); }
+.aui-tone-s1 { --aui-c: var(--aui-series-1); } .aui-tone-s2 { --aui-c: var(--aui-series-2); }
+.aui-tone-s3 { --aui-c: var(--aui-series-3); } .aui-tone-s4 { --aui-c: var(--aui-series-4); }
+.aui-tone-s5 { --aui-c: var(--aui-series-5); } .aui-tone-s6 { --aui-c: var(--aui-series-6); }
+.aui-tone-s7 { --aui-c: var(--aui-series-7); } .aui-tone-s8 { --aui-c: var(--aui-series-8); }
+
+.aui-legend { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--aui-dim); font-size: 11.5px; font-weight: 400; }
+.aui-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.aui-legend i { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--aui-c, var(--aui-primary)); }
+
+/* Sparkline: the shape of a series under a number. */
+.aui-spark { display: block; width: 100%; height: 24px; margin-top: 4px; overflow: visible; }
+.aui-spark polyline { fill: none; stroke: var(--aui-c, var(--aui-primary)); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+
+/* Bars: columns, stacked bottom up, a tooltip on hover or focus, optional ticks and an axis. */
+figure.aui-chart { margin: 0; padding: 16px 14px 0; }
+.aui-chart-plot { position: relative; }
+.aui-chart.has-ticks .aui-chart-plot { margin-left: 44px; }
+.aui-chart.has-ticks .aui-bars { border-bottom: 1px solid var(--aui-line); }
+.aui-gridline { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--aui-row-line); pointer-events: none; }
+.aui-tick { position: absolute; left: -44px; width: 38px; transform: translateY(-50%); color: var(--aui-dim); font: 11px var(--font-family-monospace); text-align: right; white-space: nowrap; }
+.aui-bars { position: relative; display: flex; align-items: flex-end; gap: var(--aui-bars-gap, 3px); height: var(--aui-bars-h, 140px); }
+.aui-bars > div { position: relative; flex: 1; display: flex; flex-direction: column-reverse; gap: 1px; height: 100%; outline: none; }
+.aui-bars b { display: block; min-height: 0; background: var(--aui-c, var(--aui-primary)); }
+.aui-bars b:last-of-type { border-radius: 2px 2px 0 0; }
+.aui-bars > div:hover b, .aui-bars > div:focus-visible b { filter: brightness(1.15); }
+.aui-card:has(.aui-bars) { overflow: visible; }
+.aui-tip {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; z-index: 20;
+  display: grid; gap: 2px; min-width: 170px; padding: 9px 12px;
+  border: 1px solid var(--aui-line-strong); border-radius: 8px;
+  background: var(--aui-raise); box-shadow: 0 12px 30px -10px var(--aui-shadow);
+  color: var(--aui-fg); font-size: 12px; line-height: 1.5; white-space: nowrap;
+  pointer-events: none; opacity: 0; transform: translate(-50%, 4px); transition: opacity 120ms, transform 120ms;
+}
+.aui-bars > div:hover .aui-tip, .aui-bars > div:focus-visible .aui-tip { opacity: 1; transform: translate(-50%, 0); }
+.aui-bars > div:nth-child(-n+6) .aui-tip { left: 0; transform: translate(0, 4px); }
+.aui-bars > div:nth-last-child(-n+6) .aui-tip { left: auto; right: 0; transform: translate(0, 4px); }
+.aui-bars > div:nth-child(-n+6):is(:hover, :focus-visible) .aui-tip,
+.aui-bars > div:nth-last-child(-n+6):is(:hover, :focus-visible) .aui-tip { transform: none; }
+.aui-tip strong { margin-bottom: 2px; font-weight: 600; }
+.aui-tip > span { display: flex; align-items: center; gap: 8px; color: var(--aui-quiet); }
+.aui-tip i { width: 8px; height: 8px; border-radius: 2px; background: var(--aui-c, var(--aui-primary)); }
+.aui-tip em { margin-left: auto; padding-left: 16px; color: var(--aui-fg); font: 500 12px var(--font-family-monospace); font-style: normal; }
+.aui-axis { display: flex; justify-content: space-between; padding: 6px 0 10px; border-top: 1px solid var(--aui-row-line); color: var(--aui-dim); font: 11px var(--font-family-monospace); }
+.aui-chart.has-ticks .aui-axis { margin-left: 44px; border-top: 0; }
+.aui-axis:has(span:nth-child(3)) span { flex: 1; text-align: center; }
+
+/* Meters: label, a track filled against the largest value, the value, its share. */
+.aui-meters { display: grid; gap: 2px; }
+.aui-meters > a, .aui-meters > div {
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) 78px 44px; gap: 10px; align-items: center;
+  min-height: 30px; padding: 0 6px; border-radius: 6px; color: var(--aui-fg); text-decoration: none;
+}
+.aui-meters.no-shares > a, .aui-meters.no-shares > div { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) 78px; }
+.aui-meters > a:hover { background: var(--aui-raise); color: var(--aui-fg); }
+.aui-meter-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.aui-meter-label small { display: block; color: var(--aui-dim); font-size: 11px; }
+.aui-track { display: block; height: 6px; border-radius: 2px; background: var(--aui-raise); overflow: hidden; }
+.aui-track > i { display: block; height: 100%; background: var(--aui-c, var(--aui-primary)); }
+.aui-num { text-align: right; font: 13px var(--font-family-monospace); white-space: nowrap; }
+.aui-num.is-quiet { color: var(--aui-dim); font-size: 12px; }
+
+/* Split: one bar shared out between parts. */
+.aui-split { display: flex; gap: 2px; height: 10px; margin: 14px 0 6px; border-radius: 3px; overflow: hidden; background: var(--aui-raise); }
+.aui-split i { display: block; height: 100%; background: var(--aui-c, var(--aui-primary)); }
+.aui-split-chart .aui-legend { margin-bottom: 14px; }
+
+/* Donut: the shares as a ring with the total in the middle, and their list beside it. Hovering a
+   row or a slice dims the rest, so the two read as one. */
+.aui-donut-chart { display: grid; grid-template-columns: minmax(0, 1fr) var(--aui-donut-size, 220px); gap: 40px; align-items: center; }
+.aui-donut-chart.no-legend { grid-template-columns: var(--aui-donut-size, 220px); justify-content: center; }
+.aui-donut-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.aui-donut-list li {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr) auto 1px 52px 20px; gap: 12px; align-items: center;
+  min-height: 34px; padding: 0 8px; border-radius: 6px; font-size: 13px; list-style: none; transition: background-color 150ms ease;
+}
+.aui-donut-list li:hover { background: var(--aui-raise); }
+.aui-donut-icon { display: grid; place-items: center; color: var(--aui-c); }
+.aui-donut-icon > i { width: 10px; height: 10px; border-radius: 3px; background: var(--aui-c); }
+.aui-donut-icon .aui-icon { stroke-width: 2; }
+.aui-donut-list b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aui-donut-amount { font: 500 13px var(--font-family-monospace); text-align: right; }
+.aui-donut-rule { width: 1px; height: 14px; background: var(--aui-line); }
+.aui-donut-share { color: var(--aui-quiet); text-align: right; }
+.aui-donut-list a { display: grid; place-items: center; width: 20px; height: 20px; color: var(--aui-quiet); opacity: 0; transition: opacity 150ms ease; }
+.aui-donut-list li:hover a, .aui-donut-list a:focus-visible { opacity: 1; }
+.aui-donut-list a:hover { color: var(--aui-fg); }
+.aui-donut { position: relative; width: var(--aui-donut-size, 220px); height: var(--aui-donut-size, 220px); }
+.aui-donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.aui-donut circle { fill: none; stroke-width: 24; }
+.aui-donut-track { stroke: var(--aui-raise); }
+.aui-donut-slice { stroke: var(--aui-c); transition: opacity 150ms ease, stroke-width 150ms ease; }
+.aui-donut-slice:hover { stroke-width: 28; }
+.aui-donut-chart:has(.aui-donut-slice:hover) .aui-donut-slice:not(:hover) { opacity: 0.3; }
+.aui-donut-chart:has(li.aui-slot-1:hover) .aui-donut-slice:not(.aui-slot-1),
+.aui-donut-chart:has(li.aui-slot-2:hover) .aui-donut-slice:not(.aui-slot-2),
+.aui-donut-chart:has(li.aui-slot-3:hover) .aui-donut-slice:not(.aui-slot-3),
+.aui-donut-chart:has(li.aui-slot-4:hover) .aui-donut-slice:not(.aui-slot-4),
+.aui-donut-chart:has(li.aui-slot-5:hover) .aui-donut-slice:not(.aui-slot-5),
+.aui-donut-chart:has(li.aui-slot-6:hover) .aui-donut-slice:not(.aui-slot-6),
+.aui-donut-chart:has(li.aui-slot-7:hover) .aui-donut-slice:not(.aui-slot-7),
+.aui-donut-chart:has(li.aui-slot-8:hover) .aui-donut-slice:not(.aui-slot-8),
+.aui-donut-chart:has(li.aui-slot-9:hover) .aui-donut-slice:not(.aui-slot-9),
+.aui-donut-chart:has(li.aui-slot-10:hover) .aui-donut-slice:not(.aui-slot-10),
+.aui-donut-chart:has(li.aui-slot-11:hover) .aui-donut-slice:not(.aui-slot-11),
+.aui-donut-chart:has(li.aui-slot-12:hover) .aui-donut-slice:not(.aui-slot-12) { opacity: 0.3; }
+.aui-donut-center { position: absolute; inset: 0; display: grid; place-content: center; gap: 2px; text-align: center; pointer-events: none; }
+.aui-donut-center span { color: var(--aui-quiet); font-size: 13px; }
+.aui-donut-center b { font: 500 22px var(--font-family-monospace); letter-spacing: -0.03em; }
+
+@media (max-width: 1100px) {
+  .aui-widget.is-third { grid-column: span 3; }
+  .aui-widget.is-two-thirds { grid-column: span 6; }
+  .aui-grid.is-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aui-grid.is-wide, .aui-grid.is-hero { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .aui-donut-chart { grid-template-columns: 1fr; }
+  .aui-donut { margin: 0 auto; }
+}
+@media (max-width: 720px) {
+  .aui-widget.is-half, .aui-widget.is-third { grid-column: span 6; }
+  .aui-grid, .aui-grid.is-3 { grid-template-columns: 1fr; }
+  .aui-grid.is-fixed > .aui-card { height: auto; max-height: 360px; }
+  .aui-tabs { flex-wrap: wrap; margin: -16px -12px 16px; padding: 0 12px; }
+  .aui-tabs > nav { flex: 1 0 100%; order: 2; }
+  .aui-tabs-aside { order: 1; margin: 8px 0 0 auto; }
+  .aui-chart.has-ticks .aui-chart-plot, .aui-chart.has-ticks .aui-axis { margin-left: 40px; }
+  .aui-tick { left: -40px; width: 34px; }
+  .aui-meters > a, .aui-meters > div { grid-template-columns: minmax(0, 1fr) 70px 40px; }
+  .aui-meters.no-shares > a, .aui-meters.no-shares > div { grid-template-columns: minmax(0, 1fr) 70px; }
+  .aui-meters .aui-track { display: none; }
+  .aui-table .is-hide-narrow { display: none; }
+}
+
+/* ------------------------------------------------------------------ motion */
+/* Cards rise 24px and settle, 80ms apart; inside them the charts build and the rows follow.
+   super_ui.js adds .aui-in as each card comes into view; html.aui-motion is only set when the
+   visitor has not asked for reduced motion. */
+@keyframes aui-enter { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
+@keyframes aui-rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes aui-grow-y { from { transform: scaleY(0); } }
+@keyframes aui-grow-x { from { transform: scaleX(0); } }
+@keyframes aui-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes aui-turn { from { opacity: 0; transform: rotate(-200deg) scale(0.85); } }
+@media (prefers-reduced-motion: no-preference) {
+  .aui-motion :is(.aui-strip > .aui-stat, .aui-card, #changelist, fieldset.module, .module:has(> table)):not(.aui-in) { opacity: 0; }
+  .aui-motion .aui-in { animation: aui-enter 900ms var(--aui-ease-out) var(--aui-delay, 0ms) backwards; }
+  .aui-motion .aui-in .aui-bars > div {
+    transform-origin: 50% 100%;
+    animation: aui-grow-y 800ms var(--aui-ease-out) calc(var(--aui-delay, 0ms) + 150ms + var(--aui-i, 0ms)) backwards;
+  }
+  .aui-motion .aui-in :is(.aui-spark, .aui-split) { animation: aui-wipe 1000ms var(--aui-ease-out) calc(var(--aui-delay, 0ms) + 200ms) backwards; }
+  .aui-motion .aui-in .aui-track > i {
+    transform-origin: 0 50%;
+    animation: aui-grow-x 900ms var(--aui-ease-out) calc(var(--aui-delay, 0ms) + 200ms + var(--aui-i, 0ms)) backwards;
+  }
+  .aui-motion .aui-in .aui-donut svg { animation: aui-turn 1100ms var(--aui-ease-out) calc(var(--aui-delay, 0ms) + 150ms) backwards; }
+  .aui-motion .aui-in :is(tbody > tr, .aui-meters > *, .aui-recent li, .aui-watch > li, .aui-donut-list > li, .aui-summary > div) {
+    animation: aui-rise 500ms var(--aui-ease-out) calc(var(--aui-delay, 0ms) + 120ms + var(--aui-i, 0ms)) backwards;
+  }
+  /* Something focused shows at once, without waiting for or restarting its entrance. */
+  .aui-motion :is(.aui-card, #changelist, fieldset.module, .aui-stat):focus-within { opacity: 1; }
+}

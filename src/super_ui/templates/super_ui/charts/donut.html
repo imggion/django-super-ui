@@ -1,0 +1,25 @@
+{% load super_ui %}<div class="aui-donut-chart{% if not chart.legend %} no-legend{% endif %}" style="--aui-donut-size:{{ chart.size }}px">
+  {% if chart.legend %}
+  <ul class="aui-donut-list">
+    {% for slice in chart.slices %}
+      <li class="aui-slot-{{ forloop.counter }} aui-tone-{{ slice.tone }}">
+        <span class="aui-donut-icon">{% if slice.icon %}{% aui_icon slice.icon 18 %}{% else %}<i></i>{% endif %}</span>
+        <b>{{ slice.label }}</b>
+        <span class="aui-donut-amount">{{ slice.text }}</span>
+        <i class="aui-donut-rule" aria-hidden="true"></i>
+        <span class="aui-donut-share">{{ slice.share }}</span>
+        {% if slice.url %}<a href="{{ slice.url }}" aria-label="{{ slice.label }}">{% aui_icon "ext" 16 %}</a>{% else %}<span></span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <div class="aui-donut">
+    <svg viewBox="0 0 140 140" role="img"{% if chart.label %} aria-label="{{ chart.label }}"{% endif %}>
+      <circle class="aui-donut-track" cx="70" cy="70" r="54"></circle>
+      {% for slice in chart.slices %}
+        <circle class="aui-donut-slice aui-slot-{{ forloop.counter }} aui-tone-{{ slice.tone }}" cx="70" cy="70" r="54" stroke-dasharray="{{ slice.dash }}" stroke-dashoffset="{{ slice.offset }}"><title>{{ slice.label }}: {{ slice.text }} ({{ slice.share }})</title></circle>
+      {% endfor %}
+    </svg>
+    <div class="aui-donut-center"><span>{{ chart.total_label }}</span><b>{{ chart.total_text }}</b></div>
+  </div>
+</div>

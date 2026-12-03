@@ -1,0 +1,10 @@
+{% load super_ui %}{% with active=choices|aui_active_choice %}
+<details class="aui-chip{% if active %} is-set{% endif %}" data-aui-chip>
+  <summary>{{ title|capfirst }}{% if active %} <b>{{ active }}</b>{% endif %}{% aui_icon "down" 12 %}</summary>
+  <ul class="aui-menu">
+  {% for choice in choices %}
+    <li{% if choice.selected %} class="selected"{% endif %}><a href="{{ choice.query_string|iriencode }}">{{ choice.display }}</a></li>
+  {% endfor %}
+  </ul>
+</details>
+{% endwith %}

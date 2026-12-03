@@ -1,0 +1,13 @@
+{% load i18n admin_list super_ui %}
+<nav class="paginator aui-pages" aria-label="{% translate 'Pages' %}">
+  {% if pagination_required %}{% aui_page_links cl as pager %}
+  <ul>
+    <li>{% if pager.prev %}<a class="aui-page-step" href="{{ pager.prev }}" aria-label="{% translate 'Previous page' %}" rel="prev">{% aui_icon "arrow" 14 %}</a>{% else %}<span class="aui-page-step is-off" aria-hidden="true">{% aui_icon "arrow" 14 %}</span>{% endif %}</li>
+    {% for i in page_range %}<li>{% paginator_number cl i %}</li>{% endfor %}
+    <li>{% if pager.next %}<a class="aui-page-step is-next" href="{{ pager.next }}" aria-label="{% translate 'Next page' %}" rel="next">{% aui_icon "arrow" 14 %}</a>{% else %}<span class="aui-page-step is-next is-off" aria-hidden="true">{% aui_icon "arrow" 14 %}</span>{% endif %}</li>
+  </ul>
+  <span class="aui-pages-where">{% blocktranslate with page=pager.page pages=pager.pages %}Page {{ page }} of {{ pages }}{% endblocktranslate %}</span>
+  {% endif %}
+  <span class="aui-pages-count">{{ cl.result_count }} {% if cl.result_count == 1 %}{{ cl.opts.verbose_name }}{% else %}{{ cl.opts.verbose_name_plural }}{% endif %}</span>
+  {% if show_all_url %}<a href="{{ show_all_url }}" class="showall">{% translate 'Show all' %}</a>{% endif %}
+</nav>

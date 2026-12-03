@@ -1,0 +1,55 @@
+{% extends "super_ui/page.html" %}
+{% load i18n super_ui %}
+{% block page_head %}{% endblock %}
+{% block page_body %}
+<div class="aui-tabs" data-aui-tabs>
+  <nav aria-label="{% translate 'Sections' %}">
+    <a href="#margin" class="is-on">{% translate 'Margin' %}</a>
+    <a href="#categories">{% translate 'Categories' %}</a>
+    <a href="#countries">{% translate 'Countries' %}</a>
+    <a href="#customers">{% translate 'Customers' %}</a>
+  </nav>
+  <div class="aui-tabs-aside">{% include "super_ui/components/periods.html" with choices=period_choices current=period.key param="period" %}</div>
+</div>
+<div class="aui-page-head"><div><h1>{{ title }}</h1><p class="aui-sub">{% blocktranslate with since=period.since %}Orders {{ since }}, refunds left out.{% endblocktranslate %}</p></div></div>
+
+<div class="aui-stack">
+  <div class="aui-grid is-hero">
+    <section class="aui-card" id="margin">
+      <header><h2>{% translate 'Gross margin' %}</h2><span class="aui-meta">{% translate 'revenue minus product cost' %}</span></header>
+      <div class="aui-card-body">
+        <div class="aui-value{% if margin < 0 %} is-bad{% else %} is-good{% endif %}">{{ margin_text }}<small>{% blocktranslate with share=margin_share %}{{ share }} of revenue{% endblocktranslate %}</small></div>
+        {{ split }}
+        {% include "super_ui/components/summary.html" with rows=summary total=None %}
+      </div>
+    </section>
+    <section class="aui-card" id="categories">
+      <header><h2>{% translate 'By category' %}</h2></header>
+      <div class="aui-card-body">{{ categories }}</div>
+    </section>
+  </div>
+
+  <section class="aui-card" id="countries">
+    <header><h2>{% translate 'By country' %}</h2><span class="aui-meta">{% translate 'revenue · share' %}</span></header>
+    <div class="aui-card-body">{{ countries }}</div>
+  </section>
+
+  <section class="aui-card" id="customers">
+    <header><h2>{% translate 'Top customers' %}</h2><span class="aui-meta">{% translate 'the ten who spent the most' %}</span></header>
+    <div class="aui-scroll"><table class="aui-table">
+      <thead><tr><th>{% translate 'Customer' %}</th><th class="is-hide-narrow">{% translate 'Country' %}</th><th class="is-num">{% translate 'Orders' %}</th><th class="is-num">{% translate 'Spent' %}</th><th class="is-action"></th></tr></thead>
+      <tbody>
+      {% for c in customers %}
+        <tr>
+          <td><a href="{% url 'admin:shop_customer_change' c.pk %}">{{ c.name }}</a></td>
+          <td class="is-hide-narrow"><span class="aui-pill">{{ c.country }}</span></td>
+          <td class="is-num">{{ c.orders_count }}</td>
+          <td class="is-num is-strong">€{{ c.spent|floatformat:"0g" }}</td>
+          <td class="is-action">{% aui_id c.email 6 %}</td>
+        </tr>
+      {% empty %}<tr><td colspan="5" class="is-quiet">{% translate 'No orders in this period.' %}</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+</div>
+{% endblock %}

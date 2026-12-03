@@ -1,0 +1,331 @@
+# django-super-ui, Italian.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: django-super-ui\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 10:40+0100\n"
+"PO-Revision-Date: 2026-12-03 10:00+0100\n"
+"Last-Translator: \n"
+"Language-Team: Italian\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Total"
+msgstr "Totale"
+
+msgid "Overview"
+msgstr "Panoramica"
+
+msgid "Added"
+msgstr "Aggiunto"
+
+msgid "Changed"
+msgstr "Modificato"
+
+msgid "Deleted"
+msgstr "Eliminato"
+
+msgid "Other"
+msgstr "Altro"
+
+#, python-format
+msgid "Search users: “%s”"
+msgstr "Cerca utenti: “%s”"
+
+#, python-format
+msgid "Search %(name)s: “%%s”"
+msgstr "Cerca %(name)s: “%%s”"
+
+msgid "Today"
+msgstr "Oggi"
+
+#, python-format
+msgid "%(days)sd"
+msgstr "%(days)sg"
+
+msgid "today"
+msgstr "oggi"
+
+msgid "since midnight"
+msgstr "da mezzanotte"
+
+#, python-format
+msgid "%(days)s day"
+msgid_plural "%(days)s days"
+msgstr[0] "%(days)s giorno"
+msgstr[1] "%(days)s giorni"
+
+#, python-format
+msgid "in the last day"
+msgid_plural "in the last %(days)s days"
+msgstr[0] "nell'ultimo giorno"
+msgstr[1] "negli ultimi %(days)s giorni"
+
+msgid "Click here to select the objects across all pages"
+msgstr "Clicca qui per selezionare gli oggetti in tutte le pagine"
+
+#, python-format
+msgid "Select all %(total_count)s %(module_name)s"
+msgstr "Seleziona tutti i %(total_count)s %(module_name)s"
+
+msgid "Clear selection"
+msgstr "Annulla la selezione"
+
+msgid "Run"
+msgstr "Esegui"
+
+msgid "Home"
+msgstr "Home"
+
+#, python-format
+msgid "%(counter)s page"
+msgid_plural "%(counter)s pages"
+msgstr[0] "%(counter)s pagina"
+msgstr[1] "%(counter)s pagine"
+
+msgid "Add"
+msgstr "Aggiungi"
+
+msgid "View"
+msgstr "Vedi"
+
+msgid "Open"
+msgstr "Apri"
+
+msgid "Skip to main content"
+msgstr "Vai al contenuto principale"
+
+msgid "Sections"
+msgstr "Sezioni"
+
+msgid "Account"
+msgstr "Account"
+
+msgid "View site"
+msgstr "Vai al sito"
+
+msgid "Documentation"
+msgstr "Documentazione"
+
+#, python-format
+msgid "Install %(name)s"
+msgstr "Installa %(name)s"
+
+msgid "Change password"
+msgstr "Cambia password"
+
+msgid "Log out"
+msgstr "Esci"
+
+msgid "Tap <b>Share</b> in the Safari toolbar."
+msgstr "Tocca <b>Condividi</b> nella barra di Safari."
+
+msgid "Choose <b>Add to Home Screen</b>."
+msgstr "Scegli <b>Aggiungi alla schermata Home</b>."
+
+msgid "Confirm with <b>Add</b>."
+msgstr "Conferma con <b>Aggiungi</b>."
+
+msgid "The icon opens the admin in Safari, which remembers your sign-in."
+msgstr "L'icona apre l'admin in Safari, che ricorda l'accesso."
+
+msgid "Got it"
+msgstr "Ho capito"
+
+msgid "Open the menu"
+msgstr "Apri il menu"
+
+msgid "Breadcrumbs"
+msgstr "Percorso"
+
+msgid "Go to a page or search…"
+msgstr "Vai a una pagina o cerca…"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Like the system"
+msgstr "Come il sistema"
+
+msgid "Light"
+msgstr "Chiaro"
+
+msgid "Dark"
+msgstr "Scuro"
+
+msgid "Go to"
+msgstr "Vai a"
+
+msgid "choose"
+msgstr "scegli"
+
+msgid "open"
+msgstr "apri"
+
+msgid "close"
+msgstr "chiudi"
+
+#, python-format
+msgid "%(counter)s result"
+msgid_plural "%(counter)s results"
+msgstr[0] "%(counter)s risultato"
+msgstr[1] "%(counter)s risultati"
+
+#, python-format
+msgid "of %(total)s"
+msgstr "su %(total)s"
+
+msgid "Please correct the error below."
+msgid_plural "Please correct the errors below."
+msgstr[0] "Correggi l'errore qui sotto."
+msgstr[1] "Correggi gli errori qui sotto."
+
+msgid "Clear filters"
+msgstr "Azzera filtri"
+
+msgid "Save"
+msgstr "Salva"
+
+msgid "Reverse the order"
+msgstr "Inverti l'ordine"
+
+#, python-format
+msgid "Sort by %(name)s"
+msgstr "Ordina per %(name)s"
+
+#, python-format
+msgid "Priority %(n)s"
+msgstr "Priorità %(n)s"
+
+msgid "Remove this sorting"
+msgstr "Togli questo ordinamento"
+
+#, python-format
+msgid "Remove sorting by %(name)s"
+msgstr "Togli l'ordinamento per %(name)s"
+
+msgid "Every page of the admin."
+msgstr "Tutte le pagine dell'admin."
+
+msgid "<kbd>⌘K</kbd> to jump straight to a page."
+msgstr "<kbd>⌘K</kbd> per andare dritto a una pagina."
+
+msgid "All pages"
+msgstr "Tutte le pagine"
+
+msgid "You don't have permission to view or edit anything."
+msgstr "Non hai i permessi per vedere o modificare nulla."
+
+msgid "Error:"
+msgstr "Errore:"
+
+msgid "Log in"
+msgstr "Accedi"
+
+#, python-format
+msgid "You are signed in as %(username)s, but this account cannot open this page. Would you like to sign in with another account?"
+msgstr "Sei entrato come %(username)s, ma questo account non può aprire questa pagina. Vuoi accedere con un altro account?"
+
+msgid "Wrong username or password, or this account cannot use the admin."
+msgstr "Username o password non corretti, oppure l'account non può accedere all'admin."
+
+msgid "Forgotten your password?"
+msgstr "Password dimenticata?"
+
+msgid "Pages"
+msgstr "Pagine"
+
+msgid "Previous page"
+msgstr "Pagina precedente"
+
+msgid "Next page"
+msgstr "Pagina successiva"
+
+#, python-format
+msgid "Page %(page)s of %(pages)s"
+msgstr "Pagina %(page)s di %(pages)s"
+
+msgid "Show all"
+msgstr "Mostra tutti"
+
+#, python-format
+msgid "Search %(name)s"
+msgstr "Cerca %(name)s"
+
+msgid "Search"
+msgstr "Cerca"
+
+#, python-format
+msgid "Search %(name)s…"
+msgstr "Cerca %(name)s…"
+
+msgid "Show and copy the whole ID"
+msgstr "Mostra e copia l'ID completo"
+
+msgid "Period"
+msgstr "Periodo"
+
+msgid "My latest changes"
+msgstr "Le mie ultime modifiche"
+
+msgid "No changes yet."
+msgstr "Nessuna modifica ancora."
+
+#, python-format
+msgid "%(n)s times"
+msgstr "%(n)s volte"
+
+msgid "Admin"
+msgstr "Admin"
+
+msgid "No pages"
+msgstr "Nessuna pagina"
+
+msgid "Copied"
+msgstr "Copiato"
+
+msgid "now"
+msgstr "ora"
+
+#, python-format
+msgid "%(n)s min ago"
+msgid_plural "%(n)s min ago"
+msgstr[0] "%(n)s min fa"
+msgstr[1] "%(n)s min fa"
+
+#, python-format
+msgid "%(n)s h ago"
+msgid_plural "%(n)s h ago"
+msgstr[0] "%(n)s h fa"
+msgstr[1] "%(n)s h fa"
+
+msgid "yesterday"
+msgstr "ieri"
+
+#, python-format
+msgid "%(n)s d ago"
+msgid_plural "%(n)s d ago"
+msgstr[0] "%(n)s g fa"
+msgstr[1] "%(n)s g fa"
+
+#, python-format
+msgid "%(n)s month ago"
+msgid_plural "%(n)s months ago"
+msgstr[0] "%(n)s mese fa"
+msgstr[1] "%(n)s mesi fa"
+
+msgid "offline"
+msgstr "offline"
+
+msgid "You are offline"
+msgstr "Sei offline"
+
+msgid "The admin needs the network: try again when you are back online."
+msgstr "L'admin ha bisogno della rete: riprova quando torni online."
+
+msgid "Try again"
+msgstr "Riprova"

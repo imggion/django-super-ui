@@ -1,0 +1,4 @@
+<div class="aui-split-chart">
+  <div class="aui-split" role="img"{% if chart.label %} aria-label="{{ chart.label }}"{% endif %}>{% for part in chart.parts %}{% if part.width != "0.00" %}<i class="aui-tone-{{ part.tone }}" style="width:{{ part.width }}%" title="{{ part.label }}: {{ part.text }}"></i>{% endif %}{% endfor %}</div>
+  <span class="aui-legend">{% for part in chart.parts %}<span><i class="aui-tone-{{ part.tone }}"></i>{{ part.label }}</span>{% endfor %}</span>
+</div>

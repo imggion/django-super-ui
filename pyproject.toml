@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "django-super-ui"
+dynamic = ["version"]
+description = "A console-style Django admin: section rail, ⌘K palette, chip filters, dashboards and server-drawn charts. Drop-in: no ModelAdmin changes."
+readme = "README.md"
+requires-python = ">=3.10"
+keywords = ["django", "admin", "theme", "dashboard", "design-system"]
+classifiers = [
+  "Framework :: Django",
+  "Framework :: Django :: 5.2",
+  "Framework :: Django :: 6.0",
+  "Framework :: Django :: 6.1",
+  "Programming Language :: Python :: 3",
+  "Environment :: Web Environment",
+  "Intended Audience :: Developers",
+]
+dependencies = ["Django>=5.2", "libcst>=1.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-django>=4.8", "ruff>=0.6"]
+
+[project.scripts]
+super-ui = "super_ui.cli:main"
+
+[tool.hatch.version]
+path = "src/super_ui/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/super_ui"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/super_ui", "README.md", "DESIGN.md", "CHANGELOG.md", "scripts"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+pythonpath = [".", "src", "example"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 130
+extend-exclude = ["example/shop/migrations"]
+src = ["src", "example", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/super_ui/icons.py" = ["E501"]

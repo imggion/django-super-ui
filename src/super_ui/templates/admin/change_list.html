@@ -1,0 +1,60 @@
+{% extends "admin/change_list.html" %}
+{% load i18n admin_urls static admin_list super_ui %}
+{% comment %}
+  The list in the console style: title and count with the add button, then one bar with search and
+  the filters as chips, a dense table, and the actions in a bar under it. Every Django hook stays
+  (the changelist form, its actions, list_editable formsets), only the arrangement changes.
+{% endcomment %}
+
+{# Django's filters.js remembers open sidebar filters; the chips close on their own, so it stays out. #}
+{% block extrahead %}{% aui_media media.js %}{% endblock %}
+{% block content_title %}
+  <h1>{{ cl.opts.verbose_name_plural|capfirst }}</h1>
+  <p class="aui-sub">{% blocktranslate count counter=cl.result_count %}{{ counter }} result{% plural %}{{ counter }} results{% endblocktranslate %}{% if cl.result_count != cl.full_result_count and cl.show_full_result_count %} {% blocktranslate with total=cl.full_result_count %}of {{ total }}{% endblocktranslate %}{% endif %}</p>
+{% endblock %}
+{% block object-tools %}
+  <ul class="object-tools">
+    {% block object-tools-items %}{% change_list_object_tools %}{% endblock %}
+  </ul>
+{% endblock %}
+
+{% block content %}
+  <div id="content-main" class="aui-cl">
+    {% if cl.formset and cl.formset.errors %}
+      <p class="errornote">
+      {% blocktranslate count counter=cl.formset.total_error_count %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}
+      </p>
+      {{ cl.formset.non_form_errors }}
+    {% endif %}
+    <div class="module aui-cl-card{% if cl.has_filters %} filtered{% endif %}" id="changelist">
+      {% if cl.search_fields or cl.has_filters %}
+      <div class="aui-cl-bar">
+        {% block search %}{% search_form cl %}{% endblock %}
+        {% block filters %}
+          {% if cl.has_filters %}
+            <div class="aui-chips">
+              {% for spec in cl.filter_specs %}{% admin_list_filter cl spec %}{% endfor %}
+              {% if cl.has_active_filters %}<a class="aui-chip-clear" href="{{ cl.clear_all_filters_qs }}">{% aui_icon "x" 12 %}{% translate 'Clear filters' %}</a>{% endif %}
+            </div>
+          {% endif %}
+        {% endblock %}
+      </div>
+      {% endif %}
+      {% block date_hierarchy %}{% if cl.date_hierarchy %}{% date_hierarchy cl %}{% endif %}{% endblock %}
+
+      <form id="changelist-form" method="post"{% if cl.formset and cl.formset.is_multipart %} enctype="multipart/form-data"{% endif %} novalidate>{% csrf_token %}
+        {% if cl.formset %}<div>{{ cl.formset.management_form }}</div>{% endif %}
+        {% block result_list %}
+          <div class="aui-table-wrap">{% result_list cl %}</div>
+        {% endblock %}
+        <div class="aui-cl-foot">
+          {% if action_form and cl.show_admin_actions and cl.result_count %}{% admin_actions %}{% endif %}
+          {% block pagination %}
+            {% pagination cl %}
+            {% if cl.formset and cl.result_count %}<input type="submit" name="_save" class="default" value="{% translate 'Save' %}">{% endif %}
+          {% endblock %}
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

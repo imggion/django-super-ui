@@ -1,0 +1,36 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% comment %}
+  One app's pages (admin/<app_label>/). Django's own version extends admin/index.html, which here
+  is the home page, so it gets its own simple list instead.
+{% endcomment %}
+{% block bodyclass %}{{ block.super }} app-{{ app_label }}{% endblock %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a> &rsaquo;
+  {% for app in app_list %}{{ app.name }}{% endfor %}
+</div>
+{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+<div id="content-main">
+  {% for app in app_list %}
+    <div class="aui-page-head"><div><h1>{{ app.name }}</h1><p class="aui-sub">{% blocktranslate count counter=app.models|length %}{{ counter }} page{% plural %}{{ counter }} pages{% endblocktranslate %}</p></div></div>
+    <div class="module">
+      <table class="aui-app-models">
+        <tbody>
+        {% for model in app.models %}
+          <tr>
+            <th scope="row">{% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}</th>
+            <td class="aui-app-model-actions">
+              {% if model.add_url %}<a href="{{ model.add_url }}">{% translate 'Add' %}</a>{% endif %}
+              {% if model.admin_url %}<a href="{{ model.admin_url }}">{% if model.view_only %}{% translate 'View' %}{% else %}{% translate 'Open' %}{% endif %}</a>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
