@@ -1,8 +1,60 @@
-# django-super-ui
+<div align="center">
+  <img src="docs/assets/super-ui-logo.png" alt="django-super-ui logo" width="120">
+  <h1>django-super-ui</h1>
+  <p><strong>The Django admin, as a console.</strong></p>
+  <p>
+    <img src="https://img.shields.io/badge/Django-5.2%20%C2%B7%206.0%20%C2%B7%206.1-0c4b33?style=flat-square&amp;logo=django&amp;logoColor=white" alt="Django 5.2, 6.0, 6.1">
+    <img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python 3.10+">
+    <img src="https://img.shields.io/badge/Tailwind-v4%2C%20no%20Node-06b6d4?style=flat-square&amp;logo=tailwindcss&amp;logoColor=white" alt="Tailwind v4, no Node">
+    <img src="https://img.shields.io/badge/CSP-nonce%20ready-6b7280?style=flat-square" alt="CSP nonce ready">
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2563eb?style=flat-square" alt="MIT License"></a>
+  </p>
+  <p>
+    A rail of sections and grouped pages, a ⌘K palette, chip filters, light and dark themes,<br>
+    server-drawn charts, a widget dashboard and an installable app, for any Django admin.<br>
+    It adapts to your models with no changes to your <code>ModelAdmin</code>s.
+  </p>
+</div>
 
-A console-style skin for Django's admin. It gives you a rail of sections and grouped pages, a ⌘K
-palette, chip filters, a sticky action bar, light and dark themes, server-drawn charts, a widget
-dashboard and an installable app. It adapts to your models with no changes to your `ModelAdmin`s.
+## Contents
+
+- [Why django-super-ui](#why-django-super-ui)
+- [Preview](#preview)
+- [Install](#install)
+- [Quick start](#quick-start)
+- [With an AI agent](#with-an-ai-agent)
+- [Configuration](#configuration)
+- [Menu](#menu)
+- [Dashboard widgets](#dashboard-widgets)
+- [Charts](#charts)
+- [Your own pages](#your-own-pages)
+- [Theming](#theming)
+- [Commands](#commands)
+- [Try the demo](#try-the-demo)
+- [Contributing](#contributing)
+- [Credits](#credits)
+- [License](#license)
+
+## Why django-super-ui
+
+- **Drop-in.** It overrides admin templates only. Actions, `list_editable`, inlines, popups,
+  `date_hierarchy`, autocomplete and third-party widgets all keep working.
+- **Works with zero settings.** By default you get one section per app, a home that lists every
+  page, and your recent changes. One `SUPER_UI` dict refines the rest.
+- **Charts without JavaScript.** Bars, sparklines, donuts, meters and split bars are computed in
+  Python and drawn as SVG and CSS. Each one has tooltips and text alternatives.
+- **Motion included.** Cards, charts and lists build up as they scroll into view, the palette
+  drops in. Nothing moves for people who ask their system for reduced motion.
+- **A design system**, documented in [DESIGN.md](DESIGN.md): tokens, components, charts, motion,
+  accessibility.
+- **Agent-ready.** The package ships a reference for coding agents (`super-ui docs`) and installs
+  it as a skill (`super-ui skill`), so Claude Code, Codex or Cursor build on it the right way.
+- **No Node.** The stylesheet ships prebuilt. If your templates use the `tw:` utility classes,
+  `manage.py super_ui_build_css` rebuilds it with Tailwind's standalone binary.
+- **Private and strict.** Fonts are bundled, so pages make no request to Google. Every script and
+  style carries Django's CSP nonce (6.0+). English and Italian included.
+
+## Preview
 
 ![Home, light](docs/screenshots/home-light-desktop.png)
 
@@ -17,24 +69,9 @@ dashboard and an installable app. It adapts to your models with no changes to yo
   <img src="docs/screenshots/orders-dark-phone.png" alt="Orders on a phone, dark" width="240">
 </p>
 
-- **Drop-in.** It overrides admin templates only. Actions, `list_editable`, inlines, popups,
-  `date_hierarchy`, autocomplete and third-party widgets all keep working.
-- **Works with zero settings.** By default you get one section per app, a home that lists every
-  page, and your recent changes. One `SUPER_UI` dict refines the rest.
-- **Charts without JavaScript.** Bars, sparklines, donuts, meters and split bars are computed in
-  Python and drawn as SVG and CSS. Each one has tooltips, text alternatives, and entrance motion
-  that respects reduced motion.
-- **A design system**, documented in [DESIGN.md](DESIGN.md): tokens, components, charts, motion,
-  accessibility.
-- **No Node.** The stylesheet ships prebuilt. If your templates use the `tw:` utility classes,
-  `manage.py super_ui_build_css` rebuilds the stylesheet with Tailwind's standalone binary.
-- English and Italian. Fonts are bundled, so pages make no request to Google. Works under a strict
-  Content Security Policy: every script and style carries Django's CSP nonce (6.0+). Supports Django
-  5.2 LTS, 6.0 and 6.1 on Python 3.10+.
-
 ## Install
 
-```bash
+```sh
 pip install "django-super-ui @ git+https://github.com/imggion/django-super-ui"
 super-ui init            # in the folder with manage.py
 python manage.py super_ui_doctor
@@ -66,7 +103,26 @@ urlpatterns = [
 in the wrong order, another admin theme installed, a typo in a theme token, a model in `NAV` that
 doesn't exist, or a template you override that hides the shell.
 
-### With an AI agent
+## Quick start
+
+After `super-ui init`, the admin already wears the console look. Give it your name and colour:
+
+```python
+SUPER_UI = {
+    "SITE_NAME": "Acme",
+    "THEME": {"light": {"primary": "#7c3aed"}},
+}
+```
+
+```sh
+python manage.py runserver   # then open http://127.0.0.1:8000/admin/
+```
+
+You get one menu section per app, a home listing every page with your recent changes, ⌘K to jump
+anywhere, and light, dark or system theme. From here, [group the menu](#menu), add
+[widgets](#dashboard-widgets) to the home, or add [pages of your own](#your-own-pages).
+
+## With an AI agent
 
 Paste one of these into Claude Code, Codex, Cursor or any coding agent that works in your project.
 Each prompt makes the agent read the package's reference first (`super-ui docs`), which ships
@@ -138,7 +194,7 @@ and fix it without overriding the admin's base templates.
 
 ### Give your agent the docs
 
-```bash
+```sh
 super-ui docs              # the reference for agents: settings, APIs, components, recipes
 super-ui docs --design     # the design system: tokens, every component's markup, motion
 super-ui skill             # installs both as a skill in .claude/skills/django-super-ui/
@@ -148,9 +204,9 @@ super-ui skill --agents-md # …and adds a pointer for Codex, Cursor and others 
 The skill is picked up by Claude Code whenever a task touches the admin. Agents that read
 `AGENTS.md` find the pointer there. Run `super-ui skill` again after upgrading.
 
-## Configure
+## Configuration
 
-Every key is optional.
+Everything lives in one `SUPER_UI` dict in your settings, and every key is optional.
 
 ```python
 from django.utils.translation import gettext_lazy as _
@@ -159,24 +215,10 @@ SUPER_UI = {
     "SITE_NAME": "Northwind",              # default: admin.site.site_header
     "SITE_TAG": "admin",                   # small badge after the name
     "LOGO_SVG": "myapp/logo.svg",          # a template inlined in the rail and at sign-in
-    "THEME": {"light": {"primary": "#7c3aed", "brand": "#0d9488"}, "dark": {"primary": "#a78bfa"}},
-
-    "NAV": [                               # None = one section per app
-        {"key": "sales", "label": _("Sales"), "icon": "cart", "groups": [
-            {"label": _("Orders"), "items": [
-                "shop.order",                                   # a model
-                ("shop.orderline", _("Order lines")),           # a model with its own label
-                {"url": "sales_report", "label": _("Report"),   # any URL name
-                 "icon": "chart", "permission": "shop.view_order"},
-            ]},
-        ]},
-        {"key": "team", "label": _("Team"), "icon": "users", "pin_bottom": True, "groups": [
-            {"label": "", "items": ["auth.user", "auth.group"]},
-        ]},
-    ],                                     # models you leave out land in "Other"
+    "THEME": {"light": {"primary": "#7c3aed", "brand": "#0d9488"}},
+    "NAV": [...],                          # see Menu
     "ITEM_ICONS": {"shop.order": "receipt"},
     "PALETTE_SEARCH": [{"model": "shop.customer", "label": _("Search customers: “%s”")}],
-
     "DASHBOARD": {
         "subtitle": _("How the shop went {since}."),
         "periods": ["today", "7", "30", "90"],
@@ -193,22 +235,46 @@ SUPER_UI = {
 | `SITE_NAME` | `admin.site.site_header` | The wordmark, the sign-in title and the app name |
 | `SITE_TAG` | `None` | A badge after the name, e.g. `"admin"`, `"staging"` |
 | `LOGO_SVG` / `LOGO` | a generic mark / `None` | An SVG template to inline, or a static image |
-| `THEME` | `{}` | Tokens for `light` and `dark`, plus `radius`, `font`, `mono_font`, `wordmark_font`. Set `primary` alone and the rest is derived from it. See [DESIGN.md §3](DESIGN.md#3-tokens) |
+| `THEME` | `{}` | Tokens for `light` and `dark`, plus `radius`, `font`, `mono_font`, `wordmark_font` (see [Theming](#theming)) |
 | `FONTS` | `"bundled"` | `"bundled"`, `"google"` or `"system"` |
 | `EXTRA_CSS` / `EXTRA_JS` / `EXTRA_HEAD` | none | Your own static files, or a template included in `<head>` |
 | `CSS` | `"super_ui/super_ui.css"` | The stylesheet; `super_ui_build_css` writes a project copy |
-| `NAV` | `None` | Sections → groups → items: `"app.model"`, `("app.model", label)`, or `{"url", "label", "icon", "permission", "args", "kwargs"}`. Accepts a dotted path to a list |
+| `NAV` | `None` | The menu (see [Menu](#menu)). Accepts a dotted path to a list |
 | `APP_ICONS` / `ITEM_ICONS` / `ICONS` | `{}` | Icons for automatic sections and for pages (`"app.model"` or `"url:name"`), plus your own SVG paths |
 | `ROW_COUNTS` | `True` | Approximate row counts in the menu, on PostgreSQL only (they come from planner estimates and cost nothing) |
-| `PALETTE_SEARCH` | the user model | Search rows in ⌘K: `[{"model", "label", "permission"}]`; `[]` for none |
+| `PALETTE_SEARCH` | the user model | Search rows in ⌘K: `[{"model", "label", "section", "param"}]`; `[]` for none |
 | `DASHBOARD` | `{}` | `title`, `subtitle` (with `{since}` / `{label}`), `periods`, `default_period`, `widgets`, `directory` |
 | `LOGIN` | `{}` | `video` (list), `image`, `poster`, `title` |
 | `PWA` | enabled | `name`, `short_name`, `description`, `lang`, colours, `icons`, `shortcuts`, `ios_open_in_safari` |
 | `TIME_ZONE` | `settings.TIME_ZONE` | The time zone for "today", hours and day buckets |
 | `LANGUAGE` | `None` | Forces the admin's language. Needs `super_ui.middleware.AdminLanguageMiddleware`, after `LocaleMiddleware` |
 
-`permission` (on pages, widgets and searches) takes `"staff"`, `"superuser"`, a permission like
+`permission` (on pages, widgets and menu items) takes `"staff"`, `"superuser"`, a permission like
 `"shop.view_order"`, or a callable `user -> bool`.
+
+## Menu
+
+Without `NAV` every app is a section. With it, you group pages by what people do:
+
+```python
+SUPER_UI["NAV"] = [
+    {"key": "sales", "label": _("Sales"), "icon": "cart", "groups": [
+        {"label": _("Orders"), "items": [
+            "shop.order",                                   # a model
+            ("shop.orderline", _("Order lines")),           # a model with its own label
+            {"url": "sales_report", "label": _("Report"),   # any URL name
+             "icon": "chart", "permission": "shop.view_order"},
+        ]},
+    ]},
+    {"key": "team", "label": _("Team"), "icon": "users", "pin_bottom": True, "groups": [
+        {"label": "", "items": ["auth.user", "auth.group"]},
+    ]},
+]
+```
+
+Each section is an icon in the rail; its groups and pages fill the panel beside it. Models you
+leave out land in "Other", so nothing gets lost. Pages a user may not see are hidden, as in
+Django's own app list. Every page also shows up in ⌘K and on the home page.
 
 ## Dashboard widgets
 
@@ -236,8 +302,25 @@ def revenue(request, period):
 
 Widths are `full`, `half`, `third` and `two-thirds`. `period` is the period picked at the top of
 the home (`today`, `7`, `30`, `90`). You can list widgets in `DASHBOARD["widgets"]`, or import their
-module, for instance from `admin.py`. Charts, stats, watch lists, summaries and tables are covered in
-[DESIGN.md §7–8](DESIGN.md#7-components).
+module, for instance from `admin.py`. Ready-made parts (stats strip, watch list, summary, tables)
+are in [DESIGN.md §7](DESIGN.md#7-components).
+
+## Charts
+
+Charts are built in Python and printed in a template with `{{ chart }}`. They follow the theme,
+show tooltips on hover and keyboard focus, and carry text alternatives.
+
+| Call | Draws |
+|---|---|
+| `charts.sparkline(values)` | A small trend line, for the bottom of a number |
+| `charts.bars(points, series, ticks=True)` | Columns over time, stacked when there are several series |
+| `charts.donut(items)` | Shares of a whole, with a legend list |
+| `charts.meters(rows)` | A ranked bar list with values and shares |
+| `charts.split(parts)` | One bar shared out between parts |
+
+Colours are tones, not hex: `primary`, `muted`, `good`, `warn`, `bad`, and `s1`…`s8` for
+categories. `super_ui.periods` turns a queryset into hourly or daily points for the chosen period.
+Every option is in [DESIGN.md §8](DESIGN.md#8-charts).
 
 ## Your own pages
 
@@ -253,13 +336,29 @@ urlpatterns = [path("admin/reports/sales/", SalesReport.as_view(), name="sales_r
 ```
 
 Then add `{"url": "sales_report"}` to `NAV`. The page shows up in the menu, in the palette and on
-the home page.
+the home page, inside the same shell as the rest of the admin.
+
+## Theming
+
+```python
+SUPER_UI["THEME"] = {
+    "light": {"primary": "#7c3aed", "brand": "#0d9488"},  # primary alone derives hover, tint, links
+    "dark": {"primary": "#a78bfa"},                         # optional
+    "radius": "8px",
+    "font": "'IBM Plex Sans', sans-serif",                  # load it with EXTRA_HEAD or EXTRA_CSS
+}
+```
+
+Every colour is a `--aui-*` token with a light and a dark value, and Django's own admin variables
+point at them, so third-party widgets follow the theme too. A typo in a token name is a system
+check error. The full token table, typography, spacing and motion rules are in
+[DESIGN.md](DESIGN.md).
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `super-ui init` | Installs the app in a project (see above). Options: `--project`, `--settings`, `--settings-file`, `--urls-file`, `--name`, `--yes`, `--no-backup` |
+| `super-ui init` | Installs the app in a project (see [Install](#install)). Options: `--project`, `--settings`, `--settings-file`, `--urls-file`, `--name`, `--yes`, `--no-backup` |
 | `super-ui docs` | Prints the reference for coding agents (`--design` for the design system) |
 | `super-ui skill` | Installs the reference as an agent skill in `.claude/skills/` (`--agents-md` adds a pointer to `AGENTS.md`) |
 | `manage.py super_ui_doctor` | Lists every problem with the setup, and how to fix it |
@@ -268,7 +367,7 @@ the home page.
 
 ## Try the demo
 
-```bash
+```sh
 git clone https://github.com/imggion/django-super-ui && cd django-super-ui
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 cd example && ../.venv/bin/python manage.py migrate && ../.venv/bin/python manage.py seed_demo
@@ -277,18 +376,22 @@ cd example && ../.venv/bin/python manage.py migrate && ../.venv/bin/python manag
 
 `SUPER_UI_LANGUAGE=it` runs the demo admin in Italian.
 
-## Develop
+## Contributing
 
-```bash
-.venv/bin/pytest                         # pages, units, the installer
-.venv/bin/ruff check .
-scripts/build-css.sh                     # after editing src/super_ui/static_src/super_ui.css
-python scripts/design_tokens.py          # refresh the token table in DESIGN.md
-python scripts/screenshots.py            # docs/screenshots, from a running demo
-```
+You need Python 3.10+. Install the package in editable mode with its dev tools, as in
+[Try the demo](#try-the-demo), then:
 
-Strings live in `src/super_ui/locale`. Run `django-admin makemessages -l it` from `src/super_ui`,
-then `compilemessages`.
+| Command | Purpose |
+| --- | --- |
+| `.venv/bin/pytest` | Pages, units and the installer, against the demo project |
+| `uvx ruff check .` | Lint |
+| `scripts/build-css.sh` | Rebuild the stylesheet after editing `src/super_ui/static_src/super_ui.css` |
+| `python scripts/design_tokens.py` | Refresh the token table in DESIGN.md (CI runs it with `--check`) |
+| `python scripts/screenshots.py` | Refresh `docs/screenshots` from a running demo |
+
+CI runs the tests on Django 5.2, 6.0 and 6.1. Strings live in `src/super_ui/locale`: run
+`django-admin makemessages -l it` from `src/super_ui`, then `compilemessages`. Agents working on
+this repository should read [AGENTS.md](AGENTS.md) first.
 
 ## Credits
 
@@ -299,5 +402,5 @@ Font License 1.1; the licence files sit next to the fonts. The stylesheet is bui
 
 ## License
 
-[MIT](LICENSE). The bundled fonts and icons keep their own licences (SIL OFL 1.1 and ISC), listed
-above.
+The project code is released under the MIT License. See [LICENSE](LICENSE). The bundled fonts and
+icons keep their own licences (SIL OFL 1.1 and ISC), listed under [Credits](#credits).
