@@ -8,6 +8,8 @@ dynamic = ["version"]
 description = "A console-style Django admin: section rail, ⌘K palette, chip filters, dashboards and server-drawn charts. Drop-in: no ModelAdmin changes."
 readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
 keywords = ["django", "admin", "theme", "dashboard", "design-system"]
 classifiers = [
   "Framework :: Django",

@@ -207,3 +207,8 @@ Icons are from [Lucide](https://lucide.dev) (ISC licence). The bundled fonts are
 [Inter](https://rsms.me/inter/) and [Geist Mono](https://vercel.com/font), both under the SIL Open
 Font License 1.1; the licence files sit next to the fonts. The stylesheet is built with
 [Tailwind CSS](https://tailwindcss.com).
+
+## License
+
+[MIT](LICENSE). The bundled fonts and icons keep their own licences (SIL OFL 1.1 and ISC), listed
+above.
